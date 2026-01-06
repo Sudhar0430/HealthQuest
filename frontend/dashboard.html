@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthQuest Odyssey - Dashboard</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+      <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.globe.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+:root {
+    --primary: #3B82F6;
+    --primary-light: #60A5FA;
+    --secondary: #10B981;
+    --secondary-light: #34D399;
+    --accent: #8B5CF6;
+    --accent-light: #A78BFA;
+    --light: #F8FAFC;
+    --light-gray: #F1F5F9;
+    --medium-gray: #E2E8F0;
+    --dark: #1E293B;
+    --text-dark: #334155;
+    --text-light: #64748B;
+    --success: #10B981;
+    --warning: #F59E0B;
+    --info: #06B6D4;
+    --border-radius: 16px;
+    --border-radius-sm: 12px;
+    --transition: all 0.3s ease;
+    --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 8px 25px rgba(0, 0, 0, 0.12);
+    --shadow-lg: 0 15px 40px rgba(0, 0, 0, 0.15);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    background-attachment: fixed;
+    color: var(--text-dark);
+    line-height: 1.6;
+}
+
+/* Navigation */
+.navbar-custom {
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(15px);
+    border-bottom: 1px solid var(--medium-gray);
+    box-shadow: var(--shadow-sm);
+    padding: 0.8rem 0;
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--primary);
+}
+
+.nav-item {
+    font-weight: 500;
+    color: var(--text-dark) !important;
+    transition: var(--transition);
+    border-radius: 8px;
+    margin: 0 0.2rem;
+}
+
+.nav-item:hover {
+    color: var(--primary) !important;
+    background: rgba(59, 130, 246, 0.08);
+}
+
+.nav-item.active {
+    color: var(--primary) !important;
+    font-weight: 600;
+    background: rgba(59, 130, 246, 0.12);
+}
+
+/* Dashboard Header */
+.dashboard-header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    margin-top: 76px;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+}
+
+.dashboard-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" fill="rgba(255,255,255,0.1)"><polygon points="0,0 1000,50 1000,100 0,100"/></svg>') no-repeat bottom;
+    background-size: cover;
+}
+
+/* Stats Cards - Light Color Shades */
+.stat-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    transform: scaleX(0);
+    transition: var(--transition);
+}
+
+.stat-card:hover::before {
+    transform: scaleX(1);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Different light shades for each stat card */
+.stat-card:nth-child(1) {
+    background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+    border-left: 4px solid var(--primary);
+}
+
+.stat-card:nth-child(2) {
+    background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+    border-left: 4px solid var(--secondary);
+}
+
+.stat-card:nth-child(3) {
+    background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%);
+    border-left: 4px solid var(--warning);
+}
+
+.stat-card:nth-child(4) {
+    background: linear-gradient(135deg, #ffffff 0%, #fef7ff 100%);
+    border-left: 4px solid var(--accent);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--primary);
+}
+
+.stat-card:nth-child(2) .stat-icon {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--secondary);
+}
+
+.stat-card:nth-child(3) .stat-icon {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--warning);
+}
+
+.stat-card:nth-child(4) .stat-icon {
+    background: rgba(139, 92, 246, 0.1);
+    color: var(--accent);
+}
+
+/* Progress Circle */
+.progress-circle {
+    width: 120px;
+    height: 120px;
+    position: relative;
+}
+
+.circular-chart {
+    width: 100%;
+    height: 100%;
+}
+
+.circle-bg {
+    fill: none;
+    stroke: #e2e8f0;
+    stroke-width: 3.8;
+}
+
+.circle-fill {
+    fill: none;
+    stroke-width: 3.8;
+    stroke-linecap: round;
+    animation: progress 1s ease-out forwards;
+    stroke: var(--primary);
+}
+
+@keyframes progress {
+    0% {
+        stroke-dasharray: 0 100;
+    }
+}
+
+/* Main Cards with Light Shades */
+.card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.card-header {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%);
+    border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+    padding: 1.25rem 1.5rem;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.card-title {
+    color: var(--text-dark);
+    font-weight: 600;
+    margin-bottom: 0;
+}
+
+/* Activity Summary */
+.activity-summary {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    color: var(--text-dark);
+    border-radius: var(--border-radius-sm);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.activity-summary h4 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    color: var(--primary);
+}
+
+.activity-summary small {
+    color: var(--text-light);
+    font-size: 0.85rem;
+}
+
+/* Goals Widget */
+.goal-item {
+    background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+    border-left: 4px solid var(--primary);
+    border-radius: var(--border-radius-sm);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    transition: var(--transition);
+    box-shadow: var(--shadow-sm);
+}
+
+.goal-item:hover {
+    transform: translateX(5px);
+    box-shadow: var(--shadow-md);
+    background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+}
+
+.goal-progress {
+    margin-top: 0.75rem;
+    height: 8px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #e2e8f0;
+}
+
+.goal-progress .progress-bar {
+    border-radius: 10px;
+    transition: width 1s ease-in-out;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+}
+
+/* Challenges Section */
+.challenge-item {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border-radius: var(--border-radius-sm);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid var(--secondary);
+    transition: var(--transition);
+    box-shadow: var(--shadow-sm);
+}
+
+.challenge-item:hover {
+    transform: translateX(8px);
+    box-shadow: var(--shadow-md);
+    background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+}
+
+.challenge-item.active {
+    border-left-color: var(--success);
+}
+
+.challenge-item.completed {
+    border-left-color: var(--primary);
+}
+
+/* Badges Section */
+.badge-card {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    border-radius: var(--border-radius-sm);
+    background: linear-gradient(135deg, #ffffff 0%, #fef7ff 100%);
+    transition: var(--transition);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(139, 92, 246, 0.1);
+}
+
+.badge-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+    background: linear-gradient(135deg, #ffffff 0%, #faf5ff 100%);
+}
+
+.badge-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    font-size: 1.5rem;
+    background: rgba(139, 92, 246, 0.1);
+    color: var(--accent);
+    transition: var(--transition);
+}
+
+.badge-card:hover .badge-icon {
+    transform: scale(1.1);
+    background: rgba(139, 92, 246, 0.2);
+}
+
+/* Different badge colors */
+.badge-card:nth-child(1) .badge-icon {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--primary);
+}
+
+.badge-card:nth-child(2) .badge-icon {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--secondary);
+}
+
+.badge-card:nth-child(3) .badge-icon {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--warning);
+}
+
+/* Friends Activity Section */
+.friend-activity-item {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border-radius: var(--border-radius-sm);
+    margin-bottom: 1rem;
+    transition: var(--transition);
+    box-shadow: var(--shadow-sm);
+    border-left: 4px solid var(--info);
+}
+
+.friend-activity-item:hover {
+    transform: translateX(5px);
+    box-shadow: var(--shadow-md);
+    background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+}
+
+.friend-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-right: 1rem;
+    border: 3px solid var(--medium-gray);
+    transition: var(--transition);
+}
+
+.friend-activity-item:hover .friend-avatar {
+    border-color: var(--primary);
+    transform: scale(1.05);
+}
+
+/* Buttons */
+.btn {
+    border-radius: 50px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+    transition: var(--transition);
+    border: none;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+    background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+}
+
+.btn-outline-primary {
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    background: transparent;
+}
+
+.btn-outline-primary:hover {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+}
+
+/* Progress Bars */
+.progress {
+    background: #e2e8f0;
+    border-radius: 50px;
+    overflow: hidden;
+    height: 8px;
+}
+
+.progress-bar {
+    border-radius: 50px;
+    transition: width 1s ease-in-out;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+}
+
+/* Modals */
+.modal-content {
+    border-radius: var(--border-radius);
+    border: none;
+    box-shadow: var(--shadow-lg);
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.modal-header {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%);
+    border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
+}
+
+.modal-footer {
+    border-top: 1px solid rgba(59, 130, 246, 0.1);
+    border-radius: 0 0 var(--border-radius) var(--border-radius);
+}
+
+/* Form Elements */
+.form-control, .form-select {
+    border-radius: var(--border-radius-sm);
+    border: 2px solid #e2e8f0;
+    padding: 0.75rem 1rem;
+    transition: var(--transition);
+    background: #ffffff;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.15);
+    background: #ffffff;
+}
+
+/* Dropdowns */
+.dropdown-menu {
+    border-radius: var(--border-radius-sm);
+    border: none;
+    box-shadow: var(--shadow-md);
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.dropdown-item {
+    padding: 0.75rem 1.25rem;
+    transition: var(--transition);
+    border-radius: var(--border-radius-sm);
+    color: var(--text-dark);
+}
+
+.dropdown-item:hover, .dropdown-item:focus {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fadeInUp {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+/* Streak Fire Animation */
+.streak-fire {
+    color: var(--warning);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+/* Leaderboard Rank */
+.leaderboard-rank {
+    font-size: 1.75rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Notifications */
+.alert {
+    border-radius: var(--border-radius-sm);
+    border: none;
+    box-shadow: var(--shadow-sm);
+    border-left: 4px solid;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    border-left-color: var(--success);
+    color: var(--text-dark);
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border-left-color: var(--primary);
+    color: var(--text-dark);
+}
+
+/* Footer */
+footer {
+    background: linear-gradient(135deg, var(--dark) 0%, #334155 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .stat-card {
+        margin-bottom: 1.5rem;
+    }
+    
+    .progress-circle {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .badge-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.25rem;
+    }
+    
+    .activity-summary .col {
+        margin-bottom: 1rem;
+    }
+    
+    .friend-activity-item {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .friend-avatar {
+        margin-right: 0;
+        margin-bottom: 0.75rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .dashboard-header {
+        margin-top: 70px;
+    }
+    
+    .card-body {
+        padding: 1.25rem;
+    }
+    
+    .btn {
+        padding: 0.6rem 1.25rem;
+        font-size: 0.9rem;
+    }
+}
+
+/* Text Colors for Readability */
+.card-body, .stat-card, .goal-item, .challenge-item, .badge-card {
+    color: var(--text-dark);
+}
+
+.card-text, .text-muted, .form-text {
+    color: var(--text-light) !important;
+}
+
+/* Ensure text is always visible */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-dark);
+}
+
+p, span, div {
+    color: var(--text-dark);
+}
+
+/* Custom scrollbar for better appearance */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, var(--primary-light) 0%, var(--accent-light) 100%);
+}
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="bg-white/90 backdrop-blur-sm shadow-sm fixed-top w-full">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i data-feather="activity" class="text-indigo-600 w-8 h-8"></i>
+                        <span class="ml-2 text-xl font-bold text-gray-900">HealthQuest</span>
+                    </div>
+                </div>
+                <div class="hidden md:ml-6 md:flex md:items-center md:space-x-8">
+                    <a href="index.html" class="nav-item text-gray-900 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Home</a>
+                    <a href="dashboard.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Dashboard</a>
+                    <a href="challenges.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Challenges</a>
+                    <a href="wellness-tracker.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Wellness Tracker</a>
+                    <a href="events-challenges.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Events Hub</a>
+                    <a href="leaderboard.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Leaderboard</a>
+                    <a href="community.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Community</a>
+                   
+                    <a href="rewards-store.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Rewards</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Header -->
+    <header class="dashboard-header text-white py-4 mt-5">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-1">Welcome back, <span class="fw-bold">Buddy</span>!</h1>
+                    <p class="mb-0 opacity-75" id="daily-quote">"The secret of getting ahead is getting started."</p>
+                </div>
+                <div class="d-flex align-items-center">
+                    <div class="me-3 text-end d-none d-sm-block">
+                        <div class="h5 mb-0" id="user-points">1,250</div>
+                        <small class="opacity-75">Points</small>
+                    </div>
+                    <div class="position-relative">
+                        <img src="https://i.pravatar.cc/150?img=12" class="rounded-circle border border-3 border-white" width="50" height="50" alt="Profile">
+                        <span class="position-absolute bottom-0 end-0 bg-success rounded-circle p-1 border border-2 border-white"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dashboard Content -->
+    <main class="container py-4">
+        <div class="row g-4">
+            <!-- Stats Overview -->
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 shadow-sm stat-card">
+                    <div class="card-body text-center">
+                        <div class="progress-circle mx-auto position-relative mb-3">
+                            <svg viewBox="0 0 36 36" class="circular-chart">
+                                <path class="circle-bg" d="M18 2.0845
+                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                    a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path class="circle-fill" stroke-dasharray="75, 100" d="M18 2.0845
+                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                    a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            </svg>
+                            <div class="position-absolute top-50 start-50 translate-middle">
+                                <div class="h4 mb-0" id="weekly-progress">75%</div>
+                            </div>
+                        </div>
+                        <h5 class="card-title">Weekly Progress</h5>
+                        <p class="card-text text-muted small" id="progress-message">You're crushing your goals this week!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 shadow-sm stat-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary bg-opacity-10 p-2 rounded me-3">
+                                <i data-feather="award" class="text-primary"></i>
+                            </div>
+                            <div>
+                                <h5 class="card-title mb-0" id="badges-earned">14</h5>
+                                <small class="text-muted">Badges Earned</small>
+                            </div>
+                        </div>
+                        <div class="progress mb-2" style="height: 6px;">
+                            <div class="progress-bar bg-primary" role="progressbar" id="badges-progress" style="width: 70%;"></div>
+                        </div>
+                        <p class="card-text small text-muted" id="badges-message">Complete 3 more challenges for your next badge!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 shadow-sm stat-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-success bg-opacity-10 p-2 rounded me-3">
+                                <i data-feather="activity" class="text-success"></i>
+                            </div>
+                            <div>
+                                <h5 class="card-title mb-0" id="day-streak">28</h5>
+                                <small class="text-muted">Day Streak</small>
+                            </div>
+                        </div>
+                        <div class="progress mb-2" style="height: 6px;">
+                            <div class="progress-bar bg-success" role="progressbar" id="streak-progress" style="width: 90%;"></div>
+                        </div>
+                        <p class="card-text small text-muted" id="streak-message">Keep going! You're close to a new record.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 shadow-sm stat-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-warning bg-opacity-10 p-2 rounded me-3">
+                                <i data-feather="users" class="text-warning"></i>
+                            </div>
+                            <div>
+                                <h5 class="card-title mb-0 leaderboard-rank" id="leaderboard-rank">#5</h5>
+                                <small class="text-muted">Leaderboard Rank</small>
+                            </div>
+                        </div>
+                        <div class="progress mb-2" style="height: 6px;">
+                            <div class="progress-bar bg-warning" role="progressbar" id="rank-progress" style="width: 80%;"></div>
+                        </div>
+                        <p class="card-text small text-muted" id="rank-message">Just 200 points behind #4!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Charts -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="card-title mb-0">Weekly Activity</h5>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="chartDropdown" data-bs-toggle="dropdown">
+                                    This Week
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#" data-period="week">This Week</a></li>
+                                    <li><a class="dropdown-item" href="#" data-period="last-week">Last Week</a></li>
+                                    <li><a class="dropdown-item" href="#" data-period="month">This Month</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="activity-summary">
+                            <div class="row text-center">
+                                <div class="col">
+                                    <h4 id="total-steps">0</h4>
+                                    <small>Total Steps</small>
+                                </div>
+                                <div class="col">
+                                    <h4 id="total-workouts">0</h4>
+                                    <small>Workouts</small>
+                                </div>
+                                <div class="col">
+                                    <h4 id="total-meditation">0</h4>
+                                    <small>Meditation (mins)</small>
+                                </div>
+                            </div>
+                        </div>
+                        <canvas id="activityChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goals Widget -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Your Goals</h5>
+                        <div id="goals-container">
+                            <!-- Goals will be dynamically inserted here -->
+                        </div>
+                        <button class="btn btn-outline-primary w-100 mt-2" data-bs-toggle="modal" data-bs-target="#goalModal">
+                            <i data-feather="plus" class="me-1"></i> Set New Goal
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Challenges -->
+            <div class="col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="card-title mb-0">Current Challenges</h5>
+                            <a href="#" class="btn btn-sm btn-outline-secondary">View All</a>
+                        </div>
+                        <div class="list-group list-group-flush" id="challenges-container">
+                            <!-- Challenges will be dynamically inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Badges -->
+            <div class="col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="card-title mb-0">Recent Badges</h5>
+                            <a href="#" class="btn btn-sm btn-outline-secondary">View All</a>
+                        </div>
+                        <div class="row g-3" id="badges-container">
+                            <!-- Badges will be dynamically inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Friends Activity -->
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="card-title mb-0">Friends Activity</h5>
+                            <a href="#" class="btn btn-sm btn-outline-secondary">View All</a>
+                        </div>
+                        <div class="row" id="friends-activity-container">
+                            <!-- Friends activity will be dynamically inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Goal Setting Modal -->
+    <div class="modal fade" id="goalModal" tabindex="-1" aria-labelledby="goalModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="goalModalLabel">Set New Goal</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body goal-modal">
+                    <div class="mb-3">
+                        <label for="goalType" class="form-label">Goal Type</label>
+                        <select class="form-select" id="goalType">
+                            <option value="steps">Daily Steps</option>
+                            <option value="workouts">Weekly Workouts</option>
+                            <option value="water">Daily Water Intake</option>
+                            <option value="meditation">Daily Meditation</option>
+                            <option value="sleep">Daily Sleep</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="goalTarget" class="form-label">Target</label>
+                        <input type="number" class="form-control" id="goalTarget" min="1" value="10000">
+                        <div class="form-text" id="goalUnit">steps per day</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveGoal">Save Goal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Progress Modal -->
+    <div class="modal fade" id="updateProgressModal" tabindex="-1" aria-labelledby="updateProgressModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="updateProgressModalLabel">Update Progress</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="updateGoalId">
+                    <div class="mb-3">
+                        <label for="updateGoalCurrent" class="form-label" id="updateGoalLabel">Current Progress</label>
+                        <input type="number" class="form-control" id="updateGoalCurrent" min="0">
+                        <div class="form-text" id="updateGoalUnit">steps</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveProgress">Update Progress</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+    
+    <script>
+    // Initialize feather icons
+    feather.replace();
+
+    // API base URL - adjust according to your server
+    const API_BASE_URL = 'http://localhost:5000/api';
+
+    // Dashboard state
+    let dashboardState = {
+        userPoints: 1250,
+        weeklyProgress: 75,
+        badgesEarned: 14,
+        dayStreak: 28,
+        leaderboardRank: 5,
+        goals: [],
+        challenges: [
+            { id: 1, name: '30-Day Fitness Challenge', progress: 'Day 15/30', description: 'Complete 50 pushups today', active: true, goalId: 1 },
+            { id: 2, name: 'Hydration Hero', progress: 'Week 2/4', description: 'Drink 8 glasses daily', active: true, goalId: 3 },
+            { id: 3, name: 'Mindful Mornings', progress: 'Day 7/21', description: 'Meditate for 15 mins', active: true, goalId: 4 }
+        ],
+        badges: [
+            { id: 1, name: 'Energizer', icon: 'zap', color: 'warning', date: '3 days ago', description: 'Completed 10,000 steps for 7 consecutive days' },
+            { id: 2, name: 'Hydration Hero', icon: 'droplet', color: 'success', date: '1 week ago', description: 'Met daily water goal for 14 days' },
+            { id: 3, name: 'Sleep Master', icon: 'moon', color: 'info', date: '2 weeks ago', description: 'Achieved 8 hours of sleep for 5 consecutive nights' }
+        ],
+        friendsActivity: [
+            { name: 'Sarah Johnson', avatar: 'https://i.pravatar.cc/150?img=1', activity: 'Just completed "Morning Yoga Flow"', points: 25 },
+            { name: 'Michael Chen', avatar: 'https://i.pravatar.cc/150?img=5', activity: 'Reached 10,000 steps today', points: 15 },
+            { name: 'Emma Wilson', avatar: 'https://i.pravatar.cc/150?img=6', activity: 'Logged 8 hours of sleep', points: 10 },
+            { name: 'David Kim', avatar: 'https://i.pravatar.cc/150?img=7', activity: 'Earned "Nutrition Pro" badge', points: 50 }
+        ],
+        activityData: {
+            week: {
+                steps: [8000, 9200, 10500, 7800, 12000, 6500, 9500],
+                workouts: [1, 1, 0, 1, 2, 0, 1],
+                meditation: [15, 20, 10, 25, 15, 5, 30],
+                water: [6, 7, 8, 5, 8, 6, 7],
+                sleep: [7, 6.5, 8, 7.5, 6, 8.5, 7]
+            },
+            'last-week': {
+                steps: [7500, 8500, 9200, 6800, 11000, 7000, 8800],
+                workouts: [1, 0, 1, 1, 1, 1, 0],
+                meditation: [10, 15, 5, 20, 10, 0, 25],
+                water: [5, 6, 7, 4, 7, 5, 6],
+                sleep: [6.5, 7, 7.5, 6, 7.5, 8, 6.5]
+            },
+            month: {
+                steps: [8200, 9000, 9800, 7600, 11500, 6800, 9200, 8500, 10200, 7800, 11000, 7200, 9500, 8800, 10500, 8000, 11800, 7500, 9800, 8200, 11200, 7800, 10000, 8500, 10800, 7200, 9500, 8000, 11500, 7800],
+                workouts: [1, 1, 0, 1, 2, 0, 1, 1, 1, 0, 2, 1, 1, 0, 1, 1, 2, 0, 1, 1, 2, 0, 1, 1, 2, 0, 1, 1, 2, 0],
+                meditation: [15, 20, 10, 25, 15, 5, 30, 20, 15, 10, 25, 20, 15, 5, 30, 20, 15, 10, 25, 20, 15, 5, 30, 20, 15, 10, 25, 20, 15, 5],
+                water: [6, 7, 8, 5, 8, 6, 7, 6, 8, 5, 7, 6, 8, 5, 7, 6, 8, 5, 7, 6, 8, 5, 7, 6, 8, 5, 7, 6, 8, 5],
+                sleep: [7, 6.5, 8, 7.5, 6, 8.5, 7, 7.5, 7, 6.5, 8, 7, 6.5, 8, 7, 7.5, 6.5, 8, 7, 7.5, 6.5, 8, 7, 7.5, 6.5, 8, 7, 7.5, 6.5, 8]
+            }
+        },
+        currentPeriod: 'week',
+        nextGoalId: 5,
+        nextChallengeId: 4,
+        nextBadgeId: 4,
+        lastActivityDate: new Date().toDateString()
+    };
+
+    // Daily motivational quotes
+    const quotes = [
+        "The only bad workout is the one that didn't happen.",
+        "Small steps every day lead to big results.",
+        "Your health is an investment, not an expense.",
+        "Consistency is the key to achieving your goals.",
+        "Every healthy choice makes a difference."
+    ];
+
+    // Badge definitions
+    const badgeDefinitions = {
+        steps: [
+            { threshold: 10000, name: 'Stepper', icon: 'trending-up', color: 'primary', description: 'Achieved 10,000 steps in a day' },
+            { threshold: 50000, name: 'Marathon Walker', icon: 'navigation', color: 'success', description: 'Achieved 50,000 steps in a week' }
+        ],
+        workouts: [
+            { threshold: 5, name: 'Fitness Fanatic', icon: 'activity', color: 'danger', description: 'Completed 5 workouts in a week' },
+            { threshold: 20, name: 'Gym Rat', icon: 'dumbbell', color: 'warning', description: 'Completed 20 workouts in a month' }
+        ],
+        water: [
+            { threshold: 8, name: 'Hydration Hero', icon: 'droplet', color: 'info', description: 'Met daily water goal for 7 consecutive days' }
+        ],
+        meditation: [
+            { threshold: 30, name: 'Mindful Master', icon: 'brain', color: 'purple', description: 'Meditated for 30 minutes in a day' }
+        ],
+        sleep: [
+            { threshold: 8, name: 'Sleep Master', icon: 'moon', color: 'indigo', description: 'Achieved 8 hours of sleep for 5 consecutive nights' }
+        ],
+        streak: [
+            { threshold: 7, name: 'Consistency King', icon: 'calendar', color: 'success', description: 'Maintained a 7-day streak' },
+            { threshold: 30, name: 'Month Master', icon: 'award', color: 'warning', description: 'Maintained a 30-day streak' }
+        ]
+    };
+
+    // API Service Functions
+    const apiService = {
+        async request(endpoint, options = {}) {
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error(`API request failed for ${endpoint}:`, error);
+                throw error;
+            }
+        },
+
+        async getGoals() {
+            return await this.request('/goals');
+        },
+
+        async createGoal(goalData) {
+            return await this.request('/goals', {
+                method: 'POST',
+                body: JSON.stringify(goalData)
+            });
+        },
+
+        async updateGoal(goalId, currentValue) {
+            return await this.request(`/goals/${goalId}`, {
+                method: 'PUT',
+                body: JSON.stringify({ current: currentValue })
+            });
+        },
+
+        async getUser() {
+            return await this.request('/user');
+        },
+
+        async createOrUpdateUser(userData) {
+            return await this.request('/user', {
+                method: 'POST',
+                body: JSON.stringify(userData)
+            });
+        },
+
+        async updateUser(userData) {
+            return await this.request('/user', {
+                method: 'PUT',
+                body: JSON.stringify(userData)
+            });
+        }
+    };
+
+    // Initialize the dashboard with API data
+    async function initializeDashboard() {
+        try {
+            console.log('Initializing dashboard...');
+            
+            // First, create/update user in database
+            await createOrUpdateUser();
+            
+            // Then load goals from database
+            await loadGoalsFromDB();
+            
+            // Then load user data
+            await loadUserDataFromDB();
+            
+            // Continue with normal initialization
+            checkDayStreak();
+            document.getElementById('daily-quote').textContent = '"' + quotes[Math.floor(Math.random() * quotes.length)] + '"';
+            updateStatsOverview();
+            updateGoalsWidget();
+            updateChallenges();
+            updateBadges();
+            updateFriendsActivity();
+            initializeActivityChart();
+            setupGoalModal();
+            setupProgressModal();
+            setupChartPeriodSelector();
+            updateActivitySummary();
+            
+            console.log('Dashboard initialized successfully!');
+            
+        } catch (error) {
+            console.error('Error initializing dashboard:', error);
+            // Fallback to local data if API fails
+            initializeWithLocalData();
+        }
+    }
+
+    // Create or update user in database
+    async function createOrUpdateUser() {
+        try {
+            console.log('Creating/updating user in MongoDB...');
+            const response = await apiService.createOrUpdateUser({
+                points: dashboardState.userPoints,
+                badgesEarned: dashboardState.badgesEarned,
+                dayStreak: dashboardState.dayStreak,
+                leaderboardRank: dashboardState.leaderboardRank
+            });
+            console.log('User saved successfully:', response);
+        } catch (error) {
+            console.error('Error creating/updating user:', error);
+            throw error;
+        }
+    }
+
+    // Load goals from database
+    async function loadGoalsFromDB() {
+        try {
+            console.log('Loading goals from database...');
+            const response = await apiService.getGoals();
+            if (response.success) {
+                dashboardState.goals = response.data.map(goal => ({
+                    id: goal._id,
+                    type: goal.type,
+                    current: goal.current,
+                    target: goal.target,
+                    unit: goal.unit
+                }));
+                console.log(`Loaded ${dashboardState.goals.length} goals from database`);
+            } else {
+                throw new Error('Failed to fetch goals');
+            }
+        } catch (error) {
+            console.error('Error loading goals:', error);
+            throw error;
+        }
+    }
+
+    // Load user data from database
+    async function loadUserDataFromDB() {
+        try {
+            console.log('Loading user data from database...');
+            const response = await apiService.getUser();
+            if (response.success) {
+                const userData = response.data;
+                dashboardState.userPoints = userData.points;
+                dashboardState.badgesEarned = userData.badgesEarned;
+                dashboardState.dayStreak = userData.dayStreak;
+                dashboardState.leaderboardRank = userData.leaderboardRank;
+                dashboardState.lastActivityDate = new Date(userData.lastActivityDate).toDateString();
+                console.log('User data loaded:', userData);
+            } else {
+                throw new Error('Failed to fetch user data');
+            }
+        } catch (error) {
+            console.error('Error loading user data:', error);
+            throw error;
+        }
+    }
+
+    // The rest of your existing functions remain the same...
+    // [Keep all your existing functions like updateStatsOverview, updateGoalsWidget, etc.]
+
+    // Check and update day streak
+    function checkDayStreak() {
+        const today = new Date().toDateString();
+        const lastActivityDate = new Date(dashboardState.lastActivityDate);
+        const todayDate = new Date(today);
+        
+        // Calculate difference in days
+        const diffTime = Math.abs(todayDate - lastActivityDate);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        // If it's the same day, do nothing
+        if (diffDays === 0) return;
+        
+        // If it's the next day, increment streak
+        if (diffDays === 1) {
+            dashboardState.dayStreak++;
+            dashboardState.lastActivityDate = today;
+            
+            // Check for streak badges
+            checkForBadges('streak', dashboardState.dayStreak);
+        } 
+        // If more than one day has passed, reset streak
+        else if (diffDays > 1) {
+            dashboardState.dayStreak = 1;
+            dashboardState.lastActivityDate = today;
+        }
+        
+        // Update streak display
+        updateStatsOverview();
+    }
+
+    // Update stats overview
+    function updateStatsOverview() {
+        // Calculate overall weekly progress based on goals
+        let totalProgress = 0;
+        dashboardState.goals.forEach(goal => {
+            const progress = (goal.current / goal.target) * 100;
+            totalProgress += Math.min(progress, 100);
+        });
+        dashboardState.weeklyProgress = dashboardState.goals.length > 0 ? Math.round(totalProgress / dashboardState.goals.length) : 0;
+        
+        // Weekly progress
+        document.getElementById('weekly-progress').textContent = dashboardState.weeklyProgress + '%';
+        document.getElementById('progress-message').textContent = getProgressMessage(dashboardState.weeklyProgress);
+        
+        // Badges
+        document.getElementById('badges-earned').textContent = dashboardState.badgesEarned;
+        const badgesProgress = Math.min(100, (dashboardState.badgesEarned / 20) * 100);
+        document.getElementById('badges-progress').style.width = badgesProgress + '%';
+        document.getElementById('badges-message').textContent = 
+            dashboardState.badgesEarned < 20 ? 
+            `Complete ${20 - dashboardState.badgesEarned} more challenges for your next badge!` : 
+            "You've earned all available badges!";
+        
+        // Day streak
+        document.getElementById('day-streak').textContent = dashboardState.dayStreak;
+        const streakProgress = Math.min(100, (dashboardState.dayStreak / 30) * 100);
+        document.getElementById('streak-progress').style.width = streakProgress + '%';
+        document.getElementById('streak-message').textContent = 
+            dashboardState.dayStreak < 30 ? 
+            `Keep going! ${30 - dashboardState.dayStreak} days until a new record.` : 
+            "Amazing! You've reached the maximum streak!";
+        
+        // Leaderboard rank
+        document.getElementById('leaderboard-rank').textContent = '#' + dashboardState.leaderboardRank;
+        const rankProgress = Math.min(100, ((10 - dashboardState.leaderboardRank) / 9) * 100);
+        document.getElementById('rank-progress').style.width = rankProgress + '%';
+        document.getElementById('rank-message').textContent = 
+            dashboardState.leaderboardRank > 1 ? 
+            `Just ${(dashboardState.leaderboardRank - 1) * 200} points behind #${dashboardState.leaderboardRank - 1}!` : 
+            "You're #1! Keep up the great work!";
+        
+        // User points
+        document.getElementById('user-points').textContent = dashboardState.userPoints.toLocaleString();
+        
+        // Update circular progress
+        updateCircularProgress();
+    }
+
+    // Get progress message based on percentage
+    function getProgressMessage(progress) {
+        if (progress >= 90) return "You're crushing your goals this week!";
+        if (progress >= 70) return "Great progress! Keep it up!";
+        if (progress >= 50) return "You're halfway there!";
+        if (progress >= 30) return "Good start! Keep going!";
+        return "Let's get started on your goals!";
+    }
+
+    // Update circular progress visualization
+    function updateCircularProgress() {
+        const circleFill = document.querySelector('.circle-fill');
+        const progress = dashboardState.weeklyProgress;
+        
+        // Set the stroke color based on progress
+        if (progress >= 70) {
+            circleFill.style.stroke = '#10B981'; // Green for high progress
+        } else if (progress >= 40) {
+            circleFill.style.stroke = '#3B82F6'; // Blue for medium progress
+        } else {
+            circleFill.style.stroke = '#EF4444'; // Red for low progress
+        }
+        
+        circleFill.style.strokeWidth = '2.5';
+        circleFill.style.strokeLinecap = 'round';
+        circleFill.style.strokeDasharray = `${progress}, 100`;
+        
+        const circleBg = document.querySelector('.circle-bg');
+        circleBg.style.stroke = '#E5E7EB';
+        circleBg.style.strokeWidth = '2.5';
+    }
+
+    // Update goals widget
+    function updateGoalsWidget() {
+        const container = document.getElementById('goals-container');
+        container.innerHTML = '';
+        
+        if (dashboardState.goals.length === 0) {
+            container.innerHTML = '<p class="text-muted text-center">No goals set yet. Click "Set New Goal" to get started!</p>';
+            return;
+        }
+        
+        dashboardState.goals.forEach(goal => {
+            const progress = (goal.current / goal.target) * 100;
+            let progressBarClass = 'bg-info';
+            
+            if (goal.type === 'workouts') progressBarClass = 'bg-primary';
+            if (goal.type === 'water') progressBarClass = 'bg-success';
+            if (goal.type === 'meditation') progressBarClass = 'bg-purple';
+            if (goal.type === 'sleep') progressBarClass = 'bg-indigo';
+            
+            const goalElement = document.createElement('div');
+            goalElement.className = 'goal-item';
+            goalElement.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-bold">${formatGoalName(goal.type)}</span>
+                    <button class="btn btn-sm btn-outline-primary btn-update" data-goal-id="${goal.id}">
+                        <i data-feather="edit-2" class="me-1" style="width: 14px; height: 14px;"></i> Update
+                    </button>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <span>Progress: ${goal.current}/${goal.target} ${goal.unit}</span>
+                    <span>${Math.round(progress)}%</span>
+                </div>
+                <div class="progress goal-progress" style="height: 8px;">
+                    <div class="progress-bar ${progressBarClass}" role="progressbar" style="width: ${progress}%;"></div>
+                </div>
+            `;
+            container.appendChild(goalElement);
+        });
+        
+        // Add event listeners to update buttons
+        document.querySelectorAll('.btn-update').forEach(button => {
+            button.addEventListener('click', function() {
+                const goalId = this.getAttribute('data-goal-id');
+                openUpdateProgressModal(goalId);
+            });
+        });
+        
+        // Re-initialize feather icons
+        feather.replace();
+    }
+
+    // Format goal name for display
+    function formatGoalName(type) {
+        const names = {
+            steps: 'Steps',
+            workouts: 'Workouts',
+            water: 'Water',
+            meditation: 'Meditation',
+            sleep: 'Sleep'
+        };
+        return names[type] || type;
+    }
+
+    // Update challenges
+    function updateChallenges() {
+        const container = document.getElementById('challenges-container');
+        container.innerHTML = '';
+        
+        if (dashboardState.challenges.length === 0) {
+            container.innerHTML = '<p class="text-muted text-center">No active challenges. Set a goal to get started!</p>';
+            return;
+        }
+        
+        dashboardState.challenges.forEach(challenge => {
+            const challengeElement = document.createElement('div');
+            challengeElement.className = 'challenge-item';
+            challengeElement.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1">${challenge.name}</h6>
+                        <small class="text-muted">${challenge.progress} - ${challenge.description}</small>
+                    </div>
+                    <span class="badge bg-primary rounded-pill">${challenge.active ? 'Active' : 'Completed'}</span>
+                </div>
+            `;
+            container.appendChild(challengeElement);
+        });
+    }
+
+    // Update badges
+    function updateBadges() {
+        const container = document.getElementById('badges-container');
+        container.innerHTML = '';
+        
+        if (dashboardState.badges.length === 0) {
+            container.innerHTML = '<p class="text-muted text-center">No badges earned yet. Complete challenges to earn badges!</p>';
+            return;
+        }
+        
+        // Show only the 3 most recent badges
+        const recentBadges = dashboardState.badges.slice(0, 3);
+        
+        recentBadges.forEach(badge => {
+            const badgeElement = document.createElement('div');
+            badgeElement.className = 'col-4 text-center';
+            badgeElement.innerHTML = `
+                <div class="badge-card">
+                    <div class="badge-icon bg-${badge.color} bg-opacity-10">
+                        <i data-feather="${badge.icon}" class="text-${badge.color}"></i>
+                    </div>
+                    <h6 class="mb-0">${badge.name}</h6>
+                    <small class="text-muted">${badge.date}</small>
+                </div>
+            `;
+            container.appendChild(badgeElement);
+        });
+        
+        // Re-initialize feather icons for new badges
+        feather.replace();
+    }
+
+    // Update friends activity
+    function updateFriendsActivity() {
+        const container = document.getElementById('friends-activity-container');
+        container.innerHTML = '';
+        
+        const leftCol = document.createElement('div');
+        leftCol.className = 'col-md-6';
+        
+        const rightCol = document.createElement('div');
+        rightCol.className = 'col-md-6';
+        
+        dashboardState.friendsActivity.forEach((friend, index) => {
+            const friendElement = document.createElement('div');
+            friendElement.className = 'd-flex align-items-center mb-3';
+            friendElement.innerHTML = `
+                <img src="${friend.avatar}" class="rounded-circle me-3" width="50" height="50" alt="User">
+                <div>
+                    <h6 class="mb-0">${friend.name}</h6>
+                    <small class="text-muted">${friend.activity}</small>
+                </div>
+                <span class="ms-auto badge bg-success">+${friend.points} pts</span>
+            `;
+            
+            if (index % 2 === 0) {
+                leftCol.appendChild(friendElement);
+            } else {
+                rightCol.appendChild(friendElement);
+            }
+        });
+        
+        container.appendChild(leftCol);
+        container.appendChild(rightCol);
+    }
+
+    // Initialize activity chart
+    function initializeActivityChart() {
+        const ctx = document.getElementById('activityChart').getContext('2d');
+        window.activityChart = new Chart(ctx, {
+            type: 'bar',
+            data: getChartData(),
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                interaction: {
+                    mode: 'nearest',
+                    axis: 'x',
+                    intersect: false
+                },
+                animation: {
+                    duration: 1000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+    }
+
+    // Get chart data based on current period
+    function getChartData() {
+        const data = dashboardState.activityData[dashboardState.currentPeriod];
+        const labels = getChartLabels();
+        
+        // Get active goal types to display in chart
+        const activeGoalTypes = [...new Set(dashboardState.goals.map(goal => goal.type))];
+        
+        // Define dataset properties for each goal type
+        const datasetConfigs = {
+            steps: { 
+                label: 'Steps', 
+                backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                borderColor: 'rgba(59, 130, 246, 1)',
+                borderWidth: 1
+            },
+            workouts: { 
+                label: 'Workouts', 
+                backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                borderColor: 'rgba(16, 185, 129, 1)',
+                borderWidth: 1
+            },
+            meditation: { 
+                label: 'Meditation (mins)', 
+                backgroundColor: 'rgba(139, 92, 246, 0.7)',
+                borderColor: 'rgba(139, 92, 246, 1)',
+                borderWidth: 1
+            },
+            water: { 
+                label: 'Water (glasses)', 
+                backgroundColor: 'rgba(6, 182, 212, 0.7)',
+                borderColor: 'rgba(6, 182, 212, 1)',
+                borderWidth: 1
+            },
+            sleep: { 
+                label: 'Sleep (hours)', 
+                backgroundColor: 'rgba(245, 158, 11, 0.7)',
+                borderColor: 'rgba(245, 158, 11, 1)',
+                borderWidth: 1
+            }
+        };
+        
+        // Create datasets only for active goal types
+        const datasets = activeGoalTypes.map(type => {
+            if (datasetConfigs[type] && data[type]) {
+                return {
+                    ...datasetConfigs[type],
+                    data: data[type],
+                    borderRadius: 4
+                };
+            }
+        }).filter(dataset => dataset !== undefined);
+        
+        return {
+            labels: labels,
+            datasets: datasets
+        };
+    }
+
+    // Get chart labels based on current period
+    function getChartLabels() {
+        if (dashboardState.currentPeriod === 'week') {
+            return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        } else if (dashboardState.currentPeriod === 'last-week') {
+            return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        } else { // month
+            const labels = [];
+            for (let i = 1; i <= 30; i++) {
+                labels.push(`Day ${i}`);
+            }
+            return labels;
+        }
+    }
+
+    // Update activity summary
+    function updateActivitySummary() {
+        const data = dashboardState.activityData[dashboardState.currentPeriod];
+        
+        // Calculate totals
+        const totalSteps = data.steps.reduce((a, b) => a + b, 0);
+        const totalWorkouts = data.workouts.reduce((a, b) => a + b, 0);
+        const totalMeditation = data.meditation.reduce((a, b) => a + b, 0);
+        
+        // Update summary elements
+        document.getElementById('total-steps').textContent = totalSteps.toLocaleString();
+        document.getElementById('total-workouts').textContent = totalWorkouts;
+        document.getElementById('total-meditation').textContent = totalMeditation;
+    }
+
+    // Set up goal modal interactions
+    function setupGoalModal() {
+        const goalTypeSelect = document.getElementById('goalType');
+        const goalTargetInput = document.getElementById('goalTarget');
+        const goalUnitText = document.getElementById('goalUnit');
+        const saveGoalButton = document.getElementById('saveGoal');
+        
+        // Update goal unit when type changes
+        goalTypeSelect.addEventListener('change', function() {
+            const units = {
+                steps: 'steps per day',
+                workouts: 'workouts per week',
+                water: 'glasses per day',
+                meditation: 'minutes per day',
+                sleep: 'hours per night'
+            };
+            goalUnitText.textContent = units[this.value] || '';
+            
+            // Set default target based on goal type
+            const defaultTargets = {
+                steps: 10000,
+                workouts: 5,
+                water: 8,
+                meditation: 30,
+                sleep: 8
+            };
+            goalTargetInput.value = defaultTargets[this.value] || 1;
+        });
+        
+        // Save goal button handler
+        saveGoalButton.addEventListener('click', function() {
+            const goalType = goalTypeSelect.value;
+            const goalTarget = parseInt(goalTargetInput.value);
+            
+            // Add new goal
+            addNewGoal(goalType, goalTarget);
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('goalModal'));
+            modal.hide();
+            
+            // Reset form
+            goalTypeSelect.value = 'steps';
+            goalTargetInput.value = 10000;
+            goalUnitText.textContent = 'steps per day';
+        });
+    }
+
+    // Set up progress update modal
+    function setupProgressModal() {
+        const saveProgressButton = document.getElementById('saveProgress');
+        
+        // Save progress button handler
+        saveProgressButton.addEventListener('click', function() {
+            const goalId = document.getElementById('updateGoalId').value;
+            const currentValue = parseInt(document.getElementById('updateGoalCurrent').value);
+            
+            // Update goal progress
+            updateGoalProgress(goalId, currentValue);
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('updateProgressModal'));
+            modal.hide();
+        });
+    }
+
+    // Open update progress modal
+    function openUpdateProgressModal(goalId) {
+        const goal = dashboardState.goals.find(g => g.id === goalId);
+        if (!goal) return;
+        
+        // Set modal values
+        document.getElementById('updateGoalId').value = goal.id;
+        document.getElementById('updateGoalCurrent').value = goal.current;
+        document.getElementById('updateGoalLabel').textContent = `Current ${formatGoalName(goal.type)}`;
+        document.getElementById('updateGoalUnit').textContent = goal.unit;
+        
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('updateProgressModal'));
+        modal.show();
+    }
+
+    // Modified addNewGoal function with database integration
+    async function addNewGoal(type, target) {
+        try {
+            // Save to database
+            const response = await apiService.createGoal({ type, target });
+            
+            if (response.success) {
+                // Create new goal object from saved data
+                const newGoal = {
+                    id: response.data._id,
+                    type: response.data.type,
+                    current: response.data.current,
+                    target: response.data.target,
+                    unit: response.data.unit
+                };
+                
+                // Add to local state
+                dashboardState.goals.push(newGoal);
+                
+                // Create corresponding challenge
+                const challengeNames = {
+                    steps: 'Daily Steps Challenge',
+                    workouts: 'Weekly Workout Challenge',
+                    water: 'Hydration Challenge',
+                    meditation: 'Mindfulness Challenge',
+                    sleep: 'Sleep Quality Challenge'
+                };
+                
+                const newChallenge = {
+                    id: dashboardState.nextChallengeId++,
+                    name: challengeNames[type] || `${formatGoalName(type)} Challenge`,
+                    progress: 'Day 1/7',
+                    description: `Reach ${target} ${newGoal.unit} ${type === 'workouts' ? 'per week' : 'per day'}`,
+                    active: true,
+                    goalId: newGoal.id
+                };
+                
+                dashboardState.challenges.unshift(newChallenge);
+                
+                // Update dashboard
+                updateGoalsWidget();
+                updateChallenges();
+                
+                // Update chart with new goal type
+                if (window.activityChart) {
+                    window.activityChart.data = getChartData();
+                    window.activityChart.update();
+                }
+                
+                // Update stats
+                updateDashboardStats();
+                
+                // Show success message
+                showSuccessMessage('Goal created successfully!');
+            }
+            
+        } catch (error) {
+            console.error('Error adding new goal:', error);
+            alert('Failed to save goal. Please try again.');
+        }
+    }
+
+    // Modified updateGoalProgress function with database integration
+    async function updateGoalProgress(goalId, currentValue) {
+        try {
+            // Update in database
+            const response = await apiService.updateGoal(goalId, currentValue);
+            
+            if (response.success) {
+                // Update local state
+                const goal = dashboardState.goals.find(g => g.id === goalId);
+                if (!goal) return;
+                
+                goal.current = currentValue;
+                
+                // Update activity data with new values
+                const currentData = dashboardState.activityData[dashboardState.currentPeriod];
+                const lastIndex = currentData.steps.length - 1;
+                
+                // Update today's values based on goal type
+                if (goal.type === 'steps') {
+                    currentData.steps[lastIndex] = currentValue;
+                } else if (goal.type === 'workouts') {
+                    currentData.workouts[lastIndex] = currentValue;
+                } else if (goal.type === 'meditation') {
+                    currentData.meditation[lastIndex] = currentValue;
+                } else if (goal.type === 'water') {
+                    currentData.water[lastIndex] = currentValue;
+                } else if (goal.type === 'sleep') {
+                    currentData.sleep[lastIndex] = currentValue;
+                }
+                
+                // Update dashboard
+                updateGoalsWidget();
+                updateStatsOverview();
+                updateActivitySummary();
+                
+                // Update user data in database when points change
+                await apiService.updateUser({
+                    points: dashboardState.userPoints,
+                    badgesEarned: dashboardState.badgesEarned,
+                    dayStreak: dashboardState.dayStreak,
+                    leaderboardRank: dashboardState.leaderboardRank
+                });
+                
+                // Update chart
+                if (window.activityChart) {
+                    window.activityChart.data = getChartData();
+                    window.activityChart.update();
+                }
+                
+                // Check if goal is completed
+                if (currentValue >= goal.target) {
+                    // Add points
+                    dashboardState.userPoints += 50;
+                    
+                    // Check for badges related to this goal type
+                    checkForBadges(goal.type, currentValue);
+                    
+                    // Add friend activity
+                    const newFriendActivity = {
+                        name: 'Alex',
+                        avatar: 'https://i.pravatar.cc/150?img=12',
+                        activity: `Completed ${formatGoalName(goal.type)} goal!`,
+                        points: 50
+                    };
+                    dashboardState.friendsActivity.unshift(newFriendActivity);
+                    updateFriendsActivity();
+                    
+                    // Update user data with new points
+                    await apiService.updateUser({
+                        points: dashboardState.userPoints,
+                        badgesEarned: dashboardState.badgesEarned,
+                        dayStreak: dashboardState.dayStreak,
+                        leaderboardRank: dashboardState.leaderboardRank
+                    });
+                    
+                    // Show completion message
+                    showCompletionMessage(goal);
+                }
+                
+                showSuccessMessage('Progress updated successfully!');
+            }
+            
+        } catch (error) {
+            console.error('Error updating goal progress:', error);
+            alert('Failed to update progress. Please try again.');
+        }
+    }
+
+    // Check for badges based on goal type and value
+    function checkForBadges(goalType, value) {
+        if (!badgeDefinitions[goalType]) return;
+        
+        badgeDefinitions[goalType].forEach(badgeDef => {
+            // Check if user already has this badge
+            const hasBadge = dashboardState.badges.some(badge => badge.name === badgeDef.name);
+            
+            // If user doesn't have the badge and meets the threshold
+            if (!hasBadge && value >= badgeDef.threshold) {
+                // Add the badge
+                const newBadge = {
+                    id: dashboardState.nextBadgeId++,
+                    name: badgeDef.name,
+                    icon: badgeDef.icon,
+                    color: badgeDef.color,
+                    date: 'Just now',
+                    description: badgeDef.description
+                };
+                
+                dashboardState.badges.unshift(newBadge);
+                dashboardState.badgesEarned++;
+                
+                // Update badges display
+                updateBadges();
+                
+                // Show badge earned notification
+                showBadgeEarnedNotification(newBadge);
+            }
+        });
+    }
+
+    // Show badge earned notification
+    function showBadgeEarnedNotification(badge) {
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = 'alert alert-success alert-dismissible fade show position-fixed top-0 end-0 m-3';
+        notification.style.zIndex = '1050';
+        notification.innerHTML = `
+            <div class="d-flex align-items-center">
+                <div class="bg-success bg-opacity-10 p-2 rounded me-3">
+                    <i data-feather="${badge.icon}" class="text-success"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0">Badge Earned: ${badge.name}</h6>
+                    <small>${badge.description}</small>
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        // Add to page
+        document.body.appendChild(notification);
+        
+        // Initialize feather icons
+        feather.replace();
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.remove();
+            }
+        }, 5000);
+    }
+
+    // Show goal completion message
+    function showCompletionMessage(goal) {
+        // Create completion message
+        const completionMessage = document.createElement('div');
+        completionMessage.className = 'alert alert-info alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3';
+        completionMessage.style.zIndex = '1050';
+        completionMessage.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i data-feather="check-circle" class="text-success me-2"></i>
+                <div>
+                    <strong>Congratulations!</strong> You've completed your ${formatGoalName(goal.type)} goal!
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        // Add to page
+        document.body.appendChild(completionMessage);
+        
+        // Initialize feather icons
+        feather.replace();
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (completionMessage.parentNode) {
+                completionMessage.remove();
+            }
+        }, 5000);
+    }
+
+    // Show success message
+    function showSuccessMessage(message) {
+        const successMessage = document.createElement('div');
+        successMessage.className = 'alert alert-success alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3';
+        successMessage.style.zIndex = '1050';
+        successMessage.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i data-feather="check" class="me-2"></i>
+                <div>${message}</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.body.appendChild(successMessage);
+        feather.replace();
+        
+        setTimeout(() => {
+            if (successMessage.parentNode) {
+                successMessage.remove();
+            }
+        }, 3000);
+    }
+
+    // Update dashboard stats after adding a goal
+    function updateDashboardStats() {
+        // Update stats overview
+        updateStatsOverview();
+    }
+
+    // Set up chart period selector
+    function setupChartPeriodSelector() {
+        const periodItems = document.querySelectorAll('.dropdown-item[data-period]');
+        
+        periodItems.forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                const period = this.getAttribute('data-period');
+                dashboardState.currentPeriod = period;
+                
+                // Update dropdown button text
+                document.getElementById('chartDropdown').textContent = this.textContent;
+                
+                // Update chart
+                if (window.activityChart) {
+                    window.activityChart.data = getChartData();
+                    window.activityChart.update();
+                }
+                
+                // Update activity summary
+                updateActivitySummary();
+            });
+        });
+    }
+
+    // Fallback initialization if API fails
+    function initializeWithLocalData() {
+        console.log('Using local data fallback...');
+        // Use your existing local data initialization
+        dashboardState.goals = [
+            { id: 1, type: 'steps', current: 8890, target: 10000, unit: 'steps' },
+            { id: 2, type: 'workouts', current: 3, target: 5, unit: 'workouts' },
+            { id: 3, type: 'water', current: 5, target: 8, unit: 'glasses' },
+            { id: 4, type: 'meditation', current: 15, target: 30, unit: 'mins' }
+        ];
+        
+        // Continue with normal initialization
+        checkDayStreak();
+        document.getElementById('daily-quote').textContent = '"' + quotes[Math.floor(Math.random() * quotes.length)] + '"';
+        updateStatsOverview();
+        updateGoalsWidget();
+        updateChallenges();
+        updateBadges();
+        updateFriendsActivity();
+        initializeActivityChart();
+        setupGoalModal();
+        setupProgressModal();
+        setupChartPeriodSelector();
+        updateActivitySummary();
+    }
+
+    // Initialize the dashboard when the page loads
+    document.addEventListener('DOMContentLoaded', initializeDashboard);
+</script>
+<script src="js/api-service.js"></script>
+</body>
+</html>

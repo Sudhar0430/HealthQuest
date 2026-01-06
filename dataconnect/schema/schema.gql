@@ -1,0 +1,60 @@
+type User @table {
+  username: String! @unique
+  email: String! @unique
+  passwordHash: String!
+  createdAt: Timestamp!
+  displayName: String
+  profilePictureUrl: String
+  bio: String
+  fitnessLevel: String
+  fitnessGoals: [String]
+}
+
+type Quest @table {
+  title: String!
+  description: String!
+  category: String!
+  durationDays: Int!
+  difficulty: String!
+  imageUrl: String
+  rewardsDescription: String
+}
+
+type UserQuest @table {
+  user: User!
+  quest: Quest!
+  startDate: Date!
+  status: String!
+  createdAt: Timestamp!
+  completionDate: Date
+  currentProgress: String
+}
+
+type ActivityLog @table {
+  user: User!
+  userQuest: UserQuest
+  activityType: String!
+  logDate: Date!
+  value: String!
+  notes: String
+  caloriesBurned: Int
+  durationMinutes: Int
+}
+
+type Achievement @table {
+  user: User!
+  name: String!
+  description: String!
+  badgeImageUrl: String!
+  earnedDate: Timestamp!
+  associatedQuestId: UUID
+}
+
+type CommunityPost @table {
+  user: User!
+  content: String!
+  createdAt: Timestamp!
+  imageUrl: String
+  likesCount: Int
+  commentsCount: Int
+}

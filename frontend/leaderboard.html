@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthQuest - Leaderboard & Achievements</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #F9FAFB;
+        }
+        .progress-bar {
+            height: 12px;
+            border-radius: 6px;
+        }
+        .leaderboard-card {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .leaderboard-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .badge-card {
+            transition: all 0.3s ease;
+        }
+        .badge-card:hover {
+            transform: scale(1.05);
+        }
+        .rank-1 {
+            background: linear-gradient(135deg, #FFD700 0%, #FFC600 100%);
+        }
+        .rank-2 {
+            background: linear-gradient(135deg, #C0C0C0 0%, #B0B0B0 100%);
+        }
+        .rank-3 {
+            background: linear-gradient(135deg, #CD7F32 0%, #BD6F22 100%);
+        }
+        .podium-item {
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .glow {
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from { box-shadow: 0 0 5px rgba(255, 215, 0, 0.5); }
+            to { box-shadow: 0 0 20px rgba(255, 215, 0, 0.8); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i data-feather="activity" class="text-indigo-600 w-8 h-8"></i>
+                        <span class="ml-2 text-xl font-bold text-gray-900">HealthQuest</span>
+                    </div>
+                </div>
+                <div class="hidden md:ml-6 md:flex md:items-center md:space-x-8">
+                    <a href="index.html" class="nav-item text-gray-900 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Home</a>
+                        <a href="dashboard.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Dashboard</a>
+                        <a href="challenges.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Challenges</a>
+                        <a href="wellness-tracker.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Wellness Tracker</a>
+                        <a href="events-challenges.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Events Hub</a>
+                        <a href="leaderboard.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Leaderboard</a>
+                        <a href="community.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Community</a>
+                       
+                        <a href="rewards-store.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Rewards</a>
+                    
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none">
+                        <i data-feather="menu" class="h-6 w-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- User Progress Header -->
+    <div class="bg-gradient-to-r from-blue-500 to-green-500 text-white py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <h2 class="text-2xl font-bold">Your Progress</h2>
+                    <p id="level-display" class="text-blue-100">Level 5 Explorer - 250 XP to next level</p>
+                </div>
+                <div class="w-full md:w-1/2">
+                    <div class="flex justify-between text-sm text-blue-100 mb-1">
+                        <span id="current-level">Level 5</span>
+                        <span id="next-level">Level 6</span>
+                    </div>
+                    <div class="progress-bar bg-white bg-opacity-20 w-full glow">
+                        <div id="xp-progress" class="bg-yellow-400 h-full rounded-full" style="width: 65%"></div>
+                    </div>
+                    <div class="flex justify-between mt-2">
+                        <span id="current-xp" class="text-sm text-blue-100">750/1000 XP</span>
+                        <span id="xp-percentage" class="text-sm text-blue-100">65%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Podium Section -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Top Performers</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 2nd Place -->
+                <div class="flex flex-col items-center podium-item" style="animation-delay: 0.2s;">
+                    <div class="rank-2 w-full rounded-lg p-6 text-center text-white shadow-md">
+                        <div class="text-5xl font-bold mb-2">2</div>
+                        <img src="http://static.photos/people/200x200/102" class="w-20 h-20 rounded-full border-4 border-white mx-auto mb-3" alt="User">
+                        <h3 class="text-xl font-bold">Michael Chen</h3>
+                        <p class="text-white opacity-90">3,450 Points</p>
+                    </div>
+                </div>
+                <!-- 1st Place -->
+                <div class="flex flex-col items-center podium-item">
+                    <div class="rank-1 w-full rounded-lg p-6 text-center text-white shadow-md">
+                        <div class="text-5xl font-bold mb-2">1</div>
+                        <img src="http://static.photos/people/200x200/101" class="w-24 h-24 rounded-full border-4 border-white mx-auto mb-3" alt="User">
+                        <h3 class="text-xl font-bold">Sarah Johnson</h3>
+                        <p class="text-white opacity-90">4,120 Points</p>
+                    </div>
+                </div>
+                <!-- 3rd Place -->
+                <div class="flex flex-col items-center podium-item" style="animation-delay: 0.4s;">
+                    <div class="rank-3 w-full rounded-lg p-6 text-center text-white shadow-md">
+                        <div class="text-5xl font-bold mb-2">3</div>
+                        <img src="http://static.photos/people/200x200/103" class="w-16 h-16 rounded-full border-4 border-white mx-auto mb-3" alt="User">
+                        <h3 class="text-xl font-bold">Emma Wilson</h3>
+                        <p class="text-white opacity-90">2,980 Points</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Leaderboard Tabs -->
+        <section class="mb-12">
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8">
+                    <button class="border-b-2 border-indigo-500 text-indigo-600 px-1 py-4 text-sm font-medium">
+                        Global
+                    </button>
+                    <button class="border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 px-1 py-4 text-sm font-medium">
+                        Friends
+                    </button>
+                    <button class="border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 px-1 py-4 text-sm font-medium">
+                        Teams
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Sort Controls -->
+            <div class="flex flex-col sm:flex-row justify-between items-center mb-4 mt-6">
+                <h3 class="text-lg font-medium text-gray-800 mb-2 sm:mb-0">Global Leaderboard</h3>
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm text-gray-600">Sort by:</span>
+                    <select class="bg-white border border-gray-300 rounded-md px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                        <option>Points</option>
+                        <option>Challenges</option>
+                        <option>Streak</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Leaderboard Table -->
+            <div class="bg-white shadow rounded-lg overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rank</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Points</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Challenges</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Streak</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <!-- Row 1 -->
+                            <tr class="leaderboard-card hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 rounded-full bg-yellow-100 text-yellow-800 font-bold">1</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0 h-10 w-10">
+                                            <img class="h-10 w-10 rounded-full" src="http://static.photos/people/200x200/101" alt="User">
+                                        </div>
+                                        <div class="ml-4">
+                                            <div class="text-sm font-medium text-gray-900">Sarah Johnson</div>
+                                            <div class="text-sm text-gray-500">@sarahj</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900 font-bold">4,120</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">28</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">42 days</span>
+                                </td>
+                            </tr>
+                            <!-- Row 2 -->
+                            <tr class="leaderboard-card hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 rounded-full bg-gray-100 text-gray-800 font-bold">2</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0 h-10 w-10">
+                                            <img class="h-10 w-10 rounded-full" src="http://static.photos/people/200x200/102" alt="User">
+                                        </div>
+                                        <div class="ml-4">
+                                            <div class="text-sm font-medium text-gray-900">Michael Chen</div>
+                                            <div class="text-sm text-gray-500">@michaelc</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900 font-bold">3,450</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">24</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">35 days</span>
+                                </td>
+                            </tr>
+                            <!-- Row 3 -->
+                            <tr class="leaderboard-card hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 rounded-full bg-yellow-100 text-yellow-800 font-bold">3</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0 h-10 w-10">
+                                            <img class="h-10 w-10 rounded-full" src="http://static.photos/people/200x200/103" alt="User">
+                                        </div>
+                                        <div class="ml-4">
+                                            <div class="text-sm font-medium text-gray-900">Emma Wilson</div>
+                                            <div class="text-sm text-gray-500">@emmaw</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900 font-bold">2,980</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">19</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">28 days</span>
+                                </td>
+                            </tr>
+                            <!-- Row 4 (You) -->
+                            <tr class="leaderboard-card bg-indigo-50 hover:bg-indigo-100">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 rounded-full bg-indigo-100 text-indigo-800 font-bold">12</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0 h-10 w-10">
+                                            <img class="h-10 w-10 rounded-full" src="http://static.photos/people/200x200/42" alt="User">
+                                        </div>
+                                        <div class="ml-4">
+                                            <div class="text-sm font-medium text-gray-900">Alex Morgan</div>
+                                            <div class="text-sm text-gray-500">@alexm</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div id="user-points" class="text-sm text-gray-900 font-bold">1,750</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div id="user-challenges" class="text-sm text-gray-900">14</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">21 days</span>
+                                </td>
+                            </tr>
+                            <!-- Row 5 -->
+                            <tr class="leaderboard-card hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 rounded-full bg-gray-100 text-gray-800 font-bold">13</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0 h-10 w-10">
+                                            <img class="h-10 w-10 rounded-full" src="http://static.photos/people/200x200/104" alt="User">
+                                        </div>
+                                        <div class="ml-4">
+                                            <div class="text-sm font-medium text-gray-900">David Kim</div>
+                                            <div class="text-sm text-gray-500">@davidk</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900 font-bold">1,680</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">12</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">14 days</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="bg-gray-50 px-6 py-3 flex items-center justify-between border-t border-gray-200">
+                    <div class="text-sm text-gray-500">
+                        Showing <span class="font-medium">1</span> to <span class="font-medium">5</span> of <span class="font-medium">24</span> results
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                            Previous
+                        </button>
+                        <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                            Next
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Achievements Section -->
+        <section>
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Your Achievements</h2>
+                <div>
+                    <span id="achievement-count" class="text-sm text-gray-600">Earned: <span class="font-bold">8/24</span></span>
+                    <div class="progress-bar bg-gray-200 w-32">
+                        <div id="achievement-progress" class="bg-yellow-400 h-full rounded-full" style="width: 33%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="achievements-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                <!-- Achievements will be dynamically populated here -->
+            </div>
+        </section>
+    </main>
+
+    
+    <script>
+        // Initialize feather icons
+        feather.replace();
+
+        // User data management
+        let userData = {
+            xp: 750,
+            level: 5,
+            completedChallenges: 14,
+            achievements: [
+                { id: 'energizer', name: 'Energizer', description: 'Completed 5 workouts in a week', earned: true, earnedDate: '3 days ago' },
+                { id: 'hydration-hero', name: 'Hydration Hero', description: 'Drank 8 glasses daily for 7 days', earned: true, earnedDate: '1 week ago' },
+                { id: 'early-bird', name: 'Early Bird', description: 'Woke up before 7am for 10 days', earned: true, earnedDate: '2 weeks ago' },
+                { id: 'sleep-master', name: 'Sleep Master', description: 'Got 8+ hours of sleep for 5 nights', earned: true, earnedDate: '3 weeks ago' },
+                { id: 'cardio-king', name: 'Cardio King', description: 'Ran 5K in under 30 minutes', earned: true, earnedDate: '1 month ago' },
+                { id: 'consistency', name: 'Consistency', description: '20-day activity streak', earned: true, earnedDate: '1 month ago' },
+                { id: 'meditation-guru', name: 'Meditation Guru', description: 'Meditate for 100 total hours', earned: false },
+                { id: 'nutrition-pro', name: 'Nutrition Pro', description: '30 days of balanced meals', earned: false }
+            ]
+        };
+
+        // Level system configuration
+        const levelSystem = {
+            1: 0,
+            2: 100,
+            3: 250,
+            4: 500,
+            5: 750,
+            6: 1000,
+            7: 1500,
+            8: 2000,
+            9: 3000,
+            10: 5000
+        };
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load user data from localStorage if available
+            const savedData = localStorage.getItem('healthQuestUserData');
+            if (savedData) {
+                userData = JSON.parse(savedData);
+            }
+            
+            updateProgressDisplay();
+            updateAchievementsDisplay();
+            updateLeaderboardStats();
+        });
+
+        // Update progress display
+        function updateProgressDisplay() {
+            const currentLevel = userData.level;
+            const currentXP = userData.xp;
+            const nextLevelXP = levelSystem[currentLevel + 1] || levelSystem[currentLevel] + 1000;
+            const currentLevelXP = levelSystem[currentLevel];
+            const xpForNextLevel = nextLevelXP - currentLevelXP;
+            const xpProgress = currentXP - currentLevelXP;
+            const progressPercentage = Math.min(100, Math.round((xpProgress / xpForNextLevel) * 100));
+            
+            // Update progress bar
+            document.getElementById('xp-progress').style.width = `${progressPercentage}%`;
+            
+            // Update text displays
+            document.getElementById('level-display').textContent = `Level ${currentLevel} Explorer - ${xpForNextLevel - xpProgress} XP to next level`;
+            document.getElementById('current-level').textContent = `Level ${currentLevel}`;
+            document.getElementById('next-level').textContent = `Level ${currentLevel + 1}`;
+            document.getElementById('current-xp').textContent = `${currentXP}/${nextLevelXP} XP`;
+            document.getElementById('xp-percentage').textContent = `${progressPercentage}%`;
+        }
+
+        // Update achievements display
+        function updateAchievementsDisplay() {
+            const container = document.getElementById('achievements-container');
+            const earnedCount = userData.achievements.filter(a => a.earned).length;
+            const totalCount = userData.achievements.length;
+            const progressPercentage = Math.round((earnedCount / totalCount) * 100);
+            
+            // Update achievement count and progress
+            document.getElementById('achievement-count').innerHTML = `Earned: <span class="font-bold">${earnedCount}/${totalCount}</span>`;
+            document.getElementById('achievement-progress').style.width = `${progressPercentage}%`;
+            
+            // Clear container
+            container.innerHTML = '';
+            
+            // Add achievements
+            userData.achievements.forEach(achievement => {
+                const badgeCard = document.createElement('div');
+                badgeCard.className = 'badge-card bg-white p-4 rounded-lg shadow text-center';
+                
+                if (!achievement.earned) {
+                    badgeCard.className = 'badge-card bg-gray-100 p-4 rounded-lg shadow text-center';
+                }
+                
+                // Determine icon and color based on achievement
+                const iconInfo = getAchievementIcon(achievement.id);
+                
+                badgeCard.innerHTML = `
+                    <div class="${achievement.earned ? iconInfo.bg : 'bg-gray-300'} w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i data-feather="${iconInfo.icon}" class="w-8 h-8 ${achievement.earned ? iconInfo.color : 'text-gray-500'}"></i>
+                    </div>
+                    <h4 class="font-bold ${achievement.earned ? 'text-gray-800' : 'text-gray-500'}">${achievement.name}</h4>
+                    <p class="text-xs ${achievement.earned ? 'text-gray-500' : 'text-gray-400'}">${achievement.description}</p>
+                    ${achievement.earned ? 
+                        `<span class="text-xs ${iconInfo.textColor} mt-1 block">Earned: ${achievement.earnedDate}</span>` : 
+                        `<span class="text-xs text-gray-500 mt-1 block">Locked</span>`
+                    }
+                `;
+                
+                container.appendChild(badgeCard);
+            });
+            
+            // Re-initialize feather icons for new elements
+            feather.replace();
+        }
+
+        // Update leaderboard stats
+        function updateLeaderboardStats() {
+            document.getElementById('user-points').textContent = userData.xp.toLocaleString();
+            document.getElementById('user-challenges').textContent = userData.completedChallenges;
+        }
+
+        // Get achievement icon and color
+        function getAchievementIcon(achievementId) {
+            const icons = {
+                'energizer': { icon: 'zap', bg: 'bg-yellow-100', color: 'text-yellow-500', textColor: 'text-yellow-600' },
+                'hydration-hero': { icon: 'droplet', bg: 'bg-blue-100', color: 'text-blue-500', textColor: 'text-blue-600' },
+                'early-bird': { icon: 'sunrise', bg: 'bg-green-100', color: 'text-green-500', textColor: 'text-green-600' },
+                'sleep-master': { icon: 'moon', bg: 'bg-purple-100', color: 'text-purple-500', textColor: 'text-purple-600' },
+                'cardio-king': { icon: 'activity', bg: 'bg-red-100', color: 'text-red-500', textColor: 'text-red-600' },
+                'consistency': { icon: 'repeat', bg: 'bg-cyan-100', color: 'text-cyan-500', textColor: 'text-cyan-600' },
+                'meditation-guru': { icon: 'wind', bg: 'bg-indigo-100', color: 'text-indigo-500', textColor: 'text-indigo-600' },
+                'nutrition-pro': { icon: 'heart', bg: 'bg-pink-100', color: 'text-pink-500', textColor: 'text-pink-600' }
+            };
+            
+            return icons[achievementId] || { icon: 'award', bg: 'bg-gray-100', color: 'text-gray-500', textColor: 'text-gray-600' };
+        }
+
+        // Function to add XP (called when challenges are completed)
+        function addXP(amount, challengeName) {
+            userData.xp += amount;
+            userData.completedChallenges += 1;
+            
+            // Check for level up
+            const oldLevel = userData.level;
+            let newLevel = oldLevel;
+            
+            for (let level in levelSystem) {
+                if (userData.xp >= levelSystem[level]) {
+                    newLevel = parseInt(level);
+                }
+            }
+            
+            userData.level = newLevel;
+            
+            // Check for new achievements
+            checkForNewAchievements(challengeName);
+            
+            // Save to localStorage
+            localStorage.setItem('healthQuestUserData', JSON.stringify(userData));
+            
+            // Update displays
+            updateProgressDisplay();
+            updateAchievementsDisplay();
+            updateLeaderboardStats();
+            
+            // Show level up notification if applicable
+            if (newLevel > oldLevel) {
+                showLevelUpNotification(newLevel);
+            }
+        }
+
+        // Check for new achievements
+        function checkForNewAchievements(challengeName) {
+            // This is a simplified version - you would expand this based on your achievement criteria
+            const now = new Date();
+            const timeAgo = (days) => {
+                const date = new Date(now);
+                date.setDate(date.getDate() - days);
+                return date;
+            };
+            
+            // Example achievement unlocks based on user stats
+            if (userData.completedChallenges >= 5 && !userData.achievements.find(a => a.id === 'challenge-master')) {
+                userData.achievements.push({
+                    id: 'challenge-master',
+                    name: 'Challenge Master',
+                    description: 'Completed 5 challenges',
+                    earned: true,
+                    earnedDate: 'Just now'
+                });
+            }
+            
+            if (userData.xp >= 2000 && !userData.achievements.find(a => a.id === 'xp-collector')) {
+                userData.achievements.push({
+                    id: 'xp-collector',
+                    name: 'XP Collector',
+                    description: 'Earned 2000 XP',
+                    earned: true,
+                    earnedDate: 'Just now'
+                });
+            }
+        }
+
+        // Show level up notification
+        function showLevelUpNotification(level) {
+            // Create a simple notification
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-green-500 text-white p-4 rounded-lg shadow-lg z-50';
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i data-feather="award" class="w-6 h-6 mr-2"></i>
+                    <span class="font-bold">Level Up!</span>
+                </div>
+                <p class="mt-1">You've reached Level ${level}!</p>
+            `;
+            
+            document.body.appendChild(notification);
+            feather.replace();
+            
+            // Remove notification after 3 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Function to simulate completing a challenge (for testing)
+        // In your actual implementation, this would be called from the challenges page
+        function completeChallenge(xpAmount, challengeName) {
+            addXP(xpAmount, challengeName);
+        }
+
+        // For testing: Add a button to simulate challenge completion
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add a test button (remove in production)
+            const testButton = document.createElement('button');
+            testButton.className = 'fixed bottom-4 right-4 bg-indigo-600 text-white p-3 rounded-full shadow-lg z-40';
+            testButton.innerHTML = '<i data-feather="plus" class="w-6 h-6"></i>';
+            testButton.title = 'Simulate Challenge Completion';
+            testButton.onclick = function() {
+                const xpAmount = Math.floor(Math.random() * 100) + 50;
+                completeChallenge(xpAmount, 'Test Challenge');
+            };
+            document.body.appendChild(testButton);
+            feather.replace();
+        });
+    </script>
+</body>
+</html>

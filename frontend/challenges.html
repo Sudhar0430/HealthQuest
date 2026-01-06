@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthQuest Odyssey - Challenges</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #F9FAFB;
+        }
+        .challenge-card {
+            transition: all 0.3s ease;
+        }
+        .challenge-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+        }
+        .badge-icon {
+            width: 24px;
+            height: 24px;
+        }
+        .category-filter.active {
+            background-color: #3B82F6;
+            color: white;
+        }
+        .countdown-timer {
+            font-family: monospace;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i data-feather="activity" class="text-indigo-600 w-8 h-8"></i>
+                        <span class="ml-2 text-xl font-bold text-gray-900">HealthQuest</span>
+                    </div>
+                </div>
+                <div class="hidden md:ml-6 md:flex md:items-center md:space-x-8">
+                   <a href="index.html" class="nav-item text-gray-900 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Home</a>
+                        <a href="dashboard.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Dashboard</a>
+                        <a href="challenges.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Challenges</a>
+                        <a href="wellness-tracker.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Wellness Tracker</a>
+                        <a href="events-challenges.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Events Hub</a>
+                        <a href="leaderboard.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Leaderboard</a>
+                        <a href="community.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Community</a>
+                       
+                        <a href="rewards-store.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Rewards</a>
+                   
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Challenge Header -->
+    <div class="bg-gradient-to-r from-blue-500 to-green-500 text-white py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto text-center">
+            <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">
+                Boost Your Wellness Journey
+            </h1>
+            <p class="mt-3 max-w-2xl mx-auto text-xl">
+                Join exciting challenges, earn rewards, and level up your health
+            </p>
+            <div class="mt-8 flex justify-center">
+                <button onclick="showCreateModal()" class="bg-white text-indigo-600 font-bold py-3 px-8 rounded-full hover:bg-indigo-50 transition duration-300 mr-4">
+                    Create Custom Challenge
+                </button>
+                <button onclick="showTeamModal()" class="bg-indigo-700 bg-opacity-70 text-white font-bold py-3 px-8 rounded-full hover:bg-opacity-80 transition duration-300">
+                    Join Team Challenge
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Category Filters -->
+        <div class="mb-8">
+            <div class="flex flex-wrap gap-2">
+                <button class="category-filter active px-4 py-2 rounded-full border border-gray-300 text-sm font-medium transition duration-300" onclick="filterChallenges('all')">
+                    All Challenges
+                </button>
+                <button class="category-filter px-4 py-2 rounded-full border border-gray-300 text-sm font-medium transition duration-300" onclick="filterChallenges('physical')">
+                    <i data-feather="activity" class="w-4 h-4 mr-1 text-red-500"></i> Physical
+                </button>
+                <button class="category-filter px-4 py-2 rounded-full border border-gray-300 text-sm font-medium transition duration-300" onclick="filterChallenges('mindfulness')">
+                    <i data-feather="moon" class="w-4 h-4 mr-1 text-purple-500"></i> Mindfulness
+                </button>
+                <button class="category-filter px-4 py-2 rounded-full border border-gray-300 text-sm font-medium transition duration-300" onclick="filterChallenges('nutrition')">
+                    <i data-feather="droplet" class="w-4 h-4 mr-1 text-green-500"></i> Nutrition
+                </button>
+                <button class="category-filter px-4 py-2 rounded-full border border-gray-300 text-sm font-medium transition duration-300" onclick="filterChallenges('habits')">
+                    <i data-feather="repeat" class="w-4 h-4 mr-1 text-yellow-500"></i> Habits
+                </button>
+            </div>
+        </div>
+
+        <!-- Ongoing Challenges -->
+        <section class="mb-12">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">
+                    <i data-feather="zap" class="w-6 h-6 text-yellow-500 inline mr-2"></i>
+                    Active Challenges
+                </h2>
+                <span id="active-count" class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">3 ongoing</span>
+            </div>
+
+            <div id="active-challenges" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Challenges will be dynamically added here -->
+            </div>
+        </section>
+
+        <!-- Upcoming Challenges -->
+        <section class="mb-12">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">
+                    <i data-feather="clock" class="w-6 h-6 text-blue-500 inline mr-2"></i>
+                    Upcoming Challenges
+                </h2>
+                <span id="upcoming-count" class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">3 upcoming</span>
+            </div>
+
+            <div id="upcoming-challenges" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Challenges will be dynamically added here -->
+            </div>
+        </section>
+
+        <!-- Completed Challenges -->
+        <section>
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">
+                    <i data-feather="check-circle" class="w-6 h-6 text-green-500 inline mr-2"></i>
+                    Completed Challenges
+                </h2>
+                <span id="completed-count" class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">3 completed</span>
+            </div>
+
+            <div id="completed-challenges" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Challenges will be dynamically added here -->
+            </div>
+        </section>
+    </main>
+
+
+
+    <!-- Create Custom Challenge Modal -->
+    <div id="createChallengeModal" class="modal">
+        <div class="modal-content p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Create Custom Challenge</h3>
+                <button onclick="hideCreateModal()" class="text-gray-500 hover:text-gray-700">
+                    <i data-feather="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <form id="challengeForm" onsubmit="createNewChallenge(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="challengeName">
+                        Challenge Name
+                    </label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                           id="challengeName" type="text" placeholder="Enter challenge name" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="challengeDescription">
+                        Description
+                    </label>
+                    <textarea class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                              id="challengeDescription" placeholder="Describe your challenge" required></textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="challengeCategory">
+                        Category
+                    </label>
+                    <select class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                            id="challengeCategory" required>
+                        <option value="">Select a category</option>
+                        <option value="physical">Physical</option>
+                        <option value="mindfulness">Mindfulness</option>
+                        <option value="nutrition">Nutrition</option>
+                        <option value="habits">Habits</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="challengeDuration">
+                        Duration (days)
+                    </label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                           id="challengeDuration" type="number" min="1" placeholder="Enter duration in days" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="challengeXP">
+                        XP Reward
+                    </label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                           id="challengeXP" type="number" min="1" placeholder="Enter XP reward" required>
+                </div>
+                <div class="mb-4">
+                    <div class="flex items-center">
+                        <input class="mr-2" type="checkbox" id="challengeBadge">
+                        <label class="text-gray-700 text-sm font-bold" for="challengeBadge">
+                            Include Badge Reward
+                        </label>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="challengeType">
+                        Challenge Type
+                    </label>
+                    <select class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                            id="challengeType" onchange="toggleStartDate()">
+                        <option value="active">Start Immediately</option>
+                        <option value="upcoming">Schedule for Later</option>
+                    </select>
+                </div>
+                <div class="mb-4" id="startDateContainer" style="display: none;">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="challengeStartDate">
+                        Start Date
+                    </label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                           id="challengeStartDate" type="date">
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" onclick="hideCreateModal()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded mr-2">
+                        Cancel
+                    </button>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded">
+                        Create Challenge
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Join Team Challenge Modal -->
+    <div id="joinTeamModal" class="modal">
+        <div class="modal-content p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Join Team Challenge</h3>
+                <button onclick="hideTeamModal()" class="text-gray-500 hover:text-gray-700">
+                    <i data-feather="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div id="teamChallengesList" class="mb-4">
+                <!-- Team challenges will be listed here -->
+            </div>
+            <div class="flex justify-end">
+                <button type="button" onclick="hideTeamModal()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+<script>
+    // API Service Class
+    class ChallengesApiService {
+        constructor() {
+            this.API_BASE_URL = 'http://localhost:5000/api';
+        }
+
+        // Get all challenges
+        async getAllChallenges() {
+            try {
+                const response = await fetch(`${this.API_BASE_URL}/challenges`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch challenges');
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching challenges:', error);
+                throw error;
+            }
+        }
+
+        // Create new challenge
+        async createChallenge(challengeData) {
+            try {
+                const startDate = new Date(challengeData.startDate);
+                const endDate = new Date(startDate);
+                endDate.setDate(endDate.getDate() + challengeData.duration);
+
+                const challengePayload = {
+                    ...challengeData,
+                    startDate: startDate.toISOString(),
+                    endDate: endDate.toISOString(),
+                    currentDay: challengeData.status === 'active' ? 1 : 0
+                };
+
+                const response = await fetch(`${this.API_BASE_URL}/challenges`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(challengePayload),
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || 'Failed to create challenge');
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('Error creating challenge:', error);
+                throw error;
+            }
+        }
+
+        // Update challenge
+        async updateChallenge(id, challengeData) {
+            try {
+                const response = await fetch(`${this.API_BASE_URL}/challenges/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(challengeData),
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to update challenge');
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('Error updating challenge:', error);
+                throw error;
+            }
+        }
+
+        // Update challenge progress
+        async updateChallengeProgress(id, currentDay) {
+            try {
+                const challenge = await this.getChallengeById(id);
+                
+                let status = challenge.status;
+                if (currentDay >= challenge.duration) {
+                    status = 'completed';
+                }
+
+                const updatedChallenge = {
+                    ...challenge,
+                    currentDay,
+                    status,
+                    completionDate: status === 'completed' ? new Date().toISOString() : challenge.completionDate
+                };
+
+                return await this.updateChallenge(id, updatedChallenge);
+            } catch (error) {
+                console.error('Error updating challenge progress:', error);
+                throw error;
+            }
+        }
+
+        // Get challenge by ID
+        async getChallengeById(id) {
+            try {
+                const response = await fetch(`${this.API_BASE_URL}/challenges/${id}`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch challenge');
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching challenge:', error);
+                throw error;
+            }
+        }
+    }
+
+    // Initialize the API service
+    const challengesApiService = new ChallengesApiService();
+
+    // Initialize feather icons
+    feather.replace();
+
+    // Sample challenges data (fallback if API fails)
+    let challenges = [
+        {
+            id: '1',
+            name: "Hydration Hero",
+            description: "Drink 8 glasses of water daily for 7 days",
+            category: "nutrition",
+            duration: 7,
+            currentDay: 4,
+            xp: 50,
+            hasBadge: true,
+            status: "active",
+            startDate: new Date(),
+            endDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000)
+        },
+        {
+            id: '2',
+            name: "30-Day Fitness",
+            description: "Complete daily workouts for 30 days",
+            category: "physical",
+            duration: 30,
+            currentDay: 7,
+            xp: 200,
+            hasBadge: true,
+            status: "active",
+            startDate: new Date(),
+            endDate: new Date(Date.now() + 23 * 24 * 60 * 60 * 1000)
+        },
+        {
+            id: '3',
+            name: "Mindful Mornings",
+            description: "Meditate for 15 minutes each morning",
+            category: "mindfulness",
+            duration: 20,
+            currentDay: 17,
+            xp: 150,
+            hasBadge: true,
+            status: "active",
+            startDate: new Date(),
+            endDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000)
+        },
+        {
+            id: '4',
+            name: "Digital Detox",
+            description: "Reduce screen time by 50% for 5 days",
+            category: "habits",
+            duration: 5,
+            currentDay: 0,
+            xp: 75,
+            hasBadge: false,
+            status: "upcoming",
+            startDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000)
+        },
+        {
+            id: '5',
+            name: "Veggie Power",
+            description: "Eat 5 servings of veggies daily for 7 days",
+            category: "nutrition",
+            duration: 7,
+            currentDay: 0,
+            xp: 100,
+            hasBadge: true,
+            status: "upcoming",
+            startDate: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000)
+        },
+        {
+            id: '6',
+            name: "5K Runner",
+            description: "Train and complete a 5K run",
+            category: "physical",
+            duration: 30,
+            currentDay: 30,
+            xp: 200,
+            hasBadge: true,
+            status: "completed",
+            completionDate: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000)
+        }
+    ];
+
+    let currentFilter = 'all';
+
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', async function() {
+        await loadChallengesFromAPI();
+        renderChallenges();
+        initCountdownTimers();
+    });
+
+    // Load challenges from API
+    async function loadChallengesFromAPI() {
+        try {
+            const apiChallenges = await challengesApiService.getAllChallenges();
+            if (apiChallenges && apiChallenges.length > 0) {
+                // Transform API data to match our frontend format
+                challenges = apiChallenges.map(challenge => ({
+                    id: challenge._id,
+                    name: challenge.name,
+                    description: challenge.description,
+                    category: challenge.category,
+                    duration: challenge.duration,
+                    currentDay: challenge.currentDay,
+                    xp: challenge.xp,
+                    hasBadge: challenge.hasBadge,
+                    status: challenge.status,
+                    startDate: new Date(challenge.startDate),
+                    endDate: new Date(challenge.endDate),
+                    completionDate: challenge.completionDate ? new Date(challenge.completionDate) : null
+                }));
+            }
+        } catch (error) {
+            console.error('Failed to load challenges from API, using sample data:', error);
+            // Continue with sample data if API fails
+        }
+    }
+
+    // Render challenges based on current filter
+    function renderChallenges() {
+        const activeContainer = document.getElementById('active-challenges');
+        const upcomingContainer = document.getElementById('upcoming-challenges');
+        const completedContainer = document.getElementById('completed-challenges');
+        
+        // Clear containers
+        activeContainer.innerHTML = '';
+        upcomingContainer.innerHTML = '';
+        completedContainer.innerHTML = '';
+        
+        // Filter challenges if needed
+        let challengesToRender = challenges;
+        if (currentFilter !== 'all') {
+            challengesToRender = challenges.filter(challenge => challenge.category === currentFilter);
+        }
+        
+        // Render challenges by status
+        challengesToRender.forEach(challenge => {
+            const challengeCard = createChallengeCard(challenge);
+            
+            if (challenge.status === 'active') {
+                activeContainer.appendChild(challengeCard);
+            } else if (challenge.status === 'upcoming') {
+                upcomingContainer.appendChild(challengeCard);
+            } else if (challenge.status === 'completed') {
+                completedContainer.appendChild(challengeCard);
+            }
+        });
+        
+        updateChallengeCounts();
+        feather.replace();
+    }
+
+    // Create a challenge card
+    function createChallengeCard(challenge) {
+        const card = document.createElement('div');
+        card.className = 'challenge-card bg-white rounded-lg shadow-md overflow-hidden';
+        card.dataset.id = challenge.id;
+        
+        const progress = challenge.status === 'completed' ? 100 : 
+                        (challenge.currentDay / challenge.duration) * 100;
+        
+        const categoryStyles = getCategoryStyles(challenge.category);
+        const categoryIcon = getCategoryIcon(challenge.category);
+        
+        card.innerHTML = `
+            <div class="p-6">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="${categoryStyles.bg} ${categoryStyles.text} text-xs font-medium px-2 py-1 rounded">${categoryStyles.label}</span>
+                        <h3 class="text-xl font-bold mt-2">${challenge.name}</h3>
+                        <p class="text-gray-600 mt-1">${challenge.description}</p>
+                    </div>
+                    <div class="${categoryStyles.bg} p-2 rounded-full">
+                        <i data-feather="${categoryIcon}" class="w-5 h-5 ${categoryStyles.icon}"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    ${challenge.status !== 'completed' ? `
+                        <div class="flex justify-between text-sm text-gray-500 mb-1">
+                            <span>Progress: ${Math.round(progress)}%</span>
+                            <span>Day ${challenge.currentDay}/${challenge.duration}</span>
+                        </div>
+                        <div class="progress-bar bg-gray-200 w-full">
+                            <div class="${categoryStyles.progress} h-full rounded-full" style="width: ${progress}%"></div>
+                        </div>
+                    ` : `
+                        <div class="flex justify-between text-sm text-gray-500 mb-1">
+                            <span>Completed: ${new Date(challenge.completionDate).toLocaleDateString()}</span>
+                        </div>
+                        <div class="progress-bar bg-gray-200 w-full">
+                            <div class="bg-green-500 h-full rounded-full" style="width: 100%"></div>
+                        </div>
+                    `}
+                </div>
+                <div class="mt-4 flex justify-between items-center">
+                    <div class="text-sm">
+                        <span class="font-medium">${challenge.status === 'completed' ? 'Earned:' : 'Rewards:'}</span>
+                        <span class="ml-2">
+                            <span class="inline-flex items-center text-yellow-500">
+                                <i data-feather="award" class="badge-icon mr-1"></i>${challenge.xp} XP
+                            </span>
+                            ${challenge.hasBadge ? `
+                                <span class="inline-flex items-center ml-3 text-blue-500">
+                                    <i data-feather="star" class="badge-icon mr-1"></i>Badge
+                                </span>
+                            ` : ''}
+                        </span>
+                    </div>
+                    ${challenge.status !== 'completed' ? `
+                        <div class="text-xs bg-gray-100 px-2 py-1 rounded countdown-timer" data-end="${challenge.endDate.toISOString()}"></div>
+                    ` : ''}
+                </div>
+                <button onclick="handleChallengeAction('${challenge.id}')" class="mt-4 w-full ${categoryStyles.button} text-white py-2 rounded-md text-sm font-medium transition duration-300">
+                    ${challenge.status === 'active' ? 'Continue Challenge' : 
+                      challenge.status === 'upcoming' ? 'Join Waitlist' : 
+                      'View Details'}
+                </button>
+            </div>
+        `;
+        
+        return card;
+    }
+
+    // Handle challenge actions
+    async function handleChallengeAction(id) {
+        const challenge = challenges.find(c => c.id === id);
+        
+        if (challenge.status === 'active') {
+            if (challenge.currentDay < challenge.duration) {
+                try {
+                    await challengesApiService.updateChallengeProgress(id, challenge.currentDay + 1);
+                    challenge.currentDay += 1;
+                    
+                    if (challenge.currentDay >= challenge.duration) {
+                        challenge.status = 'completed';
+                        challenge.completionDate = new Date();
+                    }
+                } catch (error) {
+                    console.error('Failed to update challenge progress:', error);
+                    alert('Failed to update challenge. Please try again.');
+                }
+            }
+        } else if (challenge.status === 'upcoming') {
+            const now = new Date();
+            if (challenge.startDate <= now) {
+                try {
+                    await challengesApiService.updateChallenge(id, {
+                        status: 'active',
+                        currentDay: 1
+                    });
+                    challenge.status = 'active';
+                    challenge.currentDay = 1;
+                } catch (error) {
+                    console.error('Failed to start challenge:', error);
+                    alert('Failed to start challenge. Please try again.');
+                }
+            } else {
+                alert(`You've joined the waitlist for "${challenge.name}". We'll notify you when it starts!`);
+            }
+        } else if (challenge.status === 'completed') {
+            alert(`Challenge: ${challenge.name}\nDescription: ${challenge.description}\nCompleted: ${new Date(challenge.completionDate).toLocaleDateString()}\nRewards: ${challenge.xp} XP${challenge.hasBadge ? ' + Badge' : ''}`);
+        }
+        
+        renderChallenges();
+        initCountdownTimers();
+    }
+
+    // Filter challenges
+    function filterChallenges(category) {
+        currentFilter = category;
+        document.querySelectorAll('.category-filter').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.target.classList.add('active');
+        renderChallenges();
+    }
+
+    // Update challenge counts
+    function updateChallengeCounts() {
+        const activeCount = challenges.filter(c => c.status === 'active').length;
+        const upcomingCount = challenges.filter(c => c.status === 'upcoming').length;
+        const completedCount = challenges.filter(c => c.status === 'completed').length;
+        
+        document.getElementById('active-count').textContent = `${activeCount} ongoing`;
+        document.getElementById('upcoming-count').textContent = `${upcomingCount} upcoming`;
+        document.getElementById('completed-count').textContent = `${completedCount} completed`;
+    }
+
+    // Modal functions
+    function showCreateModal() {
+        const modal = document.getElementById('createChallengeModal');
+        modal.style.display = 'flex';
+        modal.style.opacity = '1';
+    }
+
+    function hideCreateModal() {
+        const modal = document.getElementById('createChallengeModal');
+        modal.style.display = 'none';
+        document.getElementById('challengeForm').reset();
+        document.getElementById('startDateContainer').style.display = 'none';
+    }
+
+    function showTeamModal() {
+        populateTeamChallenges();
+        const modal = document.getElementById('joinTeamModal');
+        modal.style.display = 'flex';
+        modal.style.opacity = '1';
+    }
+
+    function hideTeamModal() {
+        const modal = document.getElementById('joinTeamModal');
+        modal.style.display = 'none';
+    }
+
+    function toggleStartDate() {
+        const type = document.getElementById('challengeType').value;
+        const container = document.getElementById('startDateContainer');
+        container.style.display = type === 'upcoming' ? 'block' : 'none';
+        
+        if (type === 'upcoming') {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('challengeStartDate').valueAsDate = tomorrow;
+        }
+    }
+
+    // Create new challenge - UPDATED FOR MONGODB
+    async function createNewChallenge(event) {
+        event.preventDefault();
+        
+        const name = document.getElementById('challengeName').value;
+        const description = document.getElementById('challengeDescription').value;
+        const category = document.getElementById('challengeCategory').value;
+        const duration = parseInt(document.getElementById('challengeDuration').value);
+        const xp = parseInt(document.getElementById('challengeXP').value);
+        const hasBadge = document.getElementById('challengeBadge').checked;
+        const type = document.getElementById('challengeType').value;
+        const startDateInput = document.getElementById('challengeStartDate').value;
+        
+        let status, startDate;
+        
+        if (type === 'active') {
+            status = 'active';
+            startDate = new Date();
+        } else {
+            status = 'upcoming';
+            startDate = startDateInput ? new Date(startDateInput) : new Date(Date.now() + 24 * 60 * 60 * 1000);
+        }
+        
+        // Calculate end date properly
+        const endDate = new Date(startDate);
+        endDate.setDate(endDate.getDate() + duration);
+        
+        const newChallengeData = {
+            name: name,
+            description: description,
+            category: category,
+            duration: duration,
+            currentDay: status === 'active' ? 1 : 0,
+            xp: xp,
+            hasBadge: hasBadge,
+            status: status,
+            startDate: startDate.toISOString(),
+            endDate: endDate.toISOString()
+        };
+        
+        try {
+            // Save to MongoDB via API
+            const savedChallenge = await challengesApiService.createChallenge(newChallengeData);
+            
+            // Add to local challenges array with transformed data
+            const newChallenge = {
+                id: savedChallenge._id,
+                name: savedChallenge.name,
+                description: savedChallenge.description,
+                category: savedChallenge.category,
+                duration: savedChallenge.duration,
+                currentDay: savedChallenge.currentDay,
+                xp: savedChallenge.xp,
+                hasBadge: savedChallenge.hasBadge,
+                status: savedChallenge.status,
+                startDate: new Date(savedChallenge.startDate),
+                endDate: new Date(savedChallenge.endDate)
+            };
+            
+            challenges.push(newChallenge);
+            
+            // Re-render all challenges
+            renderChallenges();
+            
+            // Re-initialize countdown timers
+            initCountdownTimers();
+            
+            // Show success message
+            alert(`Challenge "${name}" created successfully!`);
+            
+            // Close the modal
+            hideCreateModal();
+            
+        } catch (error) {
+            console.error('Failed to create challenge:', error);
+            alert(`Failed to create challenge: ${error.message}`);
+        }
+        
+        return false;
+    }
+
+    // Populate team challenges
+    function populateTeamChallenges() {
+        const container = document.getElementById('teamChallengesList');
+        container.innerHTML = '';
+        
+        const teamChallenges = [
+            { id: 'team1', name: 'Corporate Wellness Challenge', description: 'Join your colleagues in a 30-day wellness journey', participants: 45 },
+            { id: 'team2', name: 'Family Fitness Fun', description: 'Get the whole family moving together', participants: 12 },
+            { id: 'team3', name: 'Community Mindfulness', description: 'Practice mindfulness with your local community', participants: 28 }
+        ];
+        
+        teamChallenges.forEach(challenge => {
+            const challengeEl = document.createElement('div');
+            challengeEl.className = 'border rounded-lg p-4 mb-4';
+            challengeEl.innerHTML = `
+                <h4 class="font-bold">${challenge.name}</h4>
+                <p class="text-gray-600 text-sm mt-1">${challenge.description}</p>
+                <div class="flex justify-between items-center mt-3">
+                    <span class="text-sm text-gray-500">${challenge.participants} participants</span>
+                    <button onclick="joinTeamChallenge('${challenge.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm py-1 px-3 rounded">
+                        Join Team
+                    </button>
+                </div>
+            `;
+            container.appendChild(challengeEl);
+        });
+    }
+
+    function joinTeamChallenge(teamId) {
+        alert(`You've joined the team challenge!`);
+        hideTeamModal();
+    }
+
+    // Helper functions
+    function getCategoryStyles(category) {
+        const styles = {
+            physical: { 
+                bg: 'bg-red-100', 
+                text: 'text-red-800', 
+                progress: 'bg-red-500', 
+                button: 'bg-red-600 hover:bg-red-700', 
+                icon: 'text-red-500', 
+                label: 'Physical' 
+            },
+            mindfulness: { 
+                bg: 'bg-purple-100', 
+                text: 'text-purple-800', 
+                progress: 'bg-purple-500', 
+                button: 'bg-purple-600 hover:bg-purple-700', 
+                icon: 'text-purple-500', 
+                label: 'Mindfulness' 
+            },
+            nutrition: { 
+                bg: 'bg-green-100', 
+                text: 'text-green-800', 
+                progress: 'bg-green-500', 
+                button: 'bg-green-600 hover:bg-green-700', 
+                icon: 'text-green-500', 
+                label: 'Nutrition' 
+            },
+            habits: { 
+                bg: 'bg-yellow-100', 
+                text: 'text-yellow-800', 
+                progress: 'bg-yellow-500', 
+                button: 'bg-yellow-600 hover:bg-yellow-700', 
+                icon: 'text-yellow-500', 
+                label: 'Habits' 
+            }
+        };
+        return styles[category] || styles.physical;
+    }
+
+    function getCategoryIcon(category) {
+        const icons = { 
+            physical: 'activity', 
+            mindfulness: 'moon', 
+            nutrition: 'droplet', 
+            habits: 'repeat' 
+        };
+        return icons[category] || 'activity';
+    }
+
+    function initCountdownTimers() {
+        const timers = document.querySelectorAll('.countdown-timer');
+        timers.forEach(timer => {
+            const endDate = new Date(timer.getAttribute('data-end')).getTime();
+            const x = setInterval(function() {
+                const now = new Date().getTime();
+                const distance = endDate - now;
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                
+                if (distance > 0) {
+                    timer.innerHTML = days > 0 ? days + "d " + hours + "h" : hours + "h";
+                } else {
+                    timer.innerHTML = "Completed";
+                    clearInterval(x);
+                }
+            }, 1000);
+        });
+    }
+
+    // Close modals when clicking outside
+    window.onclick = function(event) {
+        const createModal = document.getElementById('createChallengeModal');
+        const teamModal = document.getElementById('joinTeamModal');
+        
+        if (event.target === createModal) {
+            hideCreateModal();
+        }
+        if (event.target === teamModal) {
+            hideTeamModal();
+        }
+    }
+
+    // Add event listener to ensure form submission is properly handled
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('challengeForm');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                createNewChallenge(e);
+            });
+        }
+    });
+
+    // Make functions available globally
+    window.handleChallengeAction = handleChallengeAction;
+    window.filterChallenges = filterChallenges;
+    window.showCreateModal = showCreateModal;
+    window.hideCreateModal = hideCreateModal;
+    window.showTeamModal = showTeamModal;
+    window.hideTeamModal = hideTeamModal;
+    window.toggleStartDate = toggleStartDate;
+    window.createNewChallenge = createNewChallenge;
+    window.joinTeamChallenge = joinTeamChallenge;
+</script>
+<script type="module" src="./frontend/challenges-api-service.js"></script>
+</body>
+</html>

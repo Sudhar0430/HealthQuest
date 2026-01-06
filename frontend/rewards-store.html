@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthQuest | Rewards & Store</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #F8FAFC;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+        }
+        .badge-card {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .badge-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(16, 185, 129, 0.2);
+        }
+        .progress-bar {
+            height: 12px;
+            border-radius: 6px;
+        }
+        .glow {
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from { box-shadow: 0 0 5px rgba(245, 158, 11, 0.5); }
+            to { box-shadow: 0 0 20px rgba(245, 158, 11, 0.8); }
+        }
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .tooltip {
+            position: relative;
+        }
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #1F2937;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        .reward-card {
+            transition: all 0.3s ease;
+        }
+        .reward-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .locked {
+            filter: grayscale(1) opacity(0.7);
+        }
+        .shake {
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i data-feather="activity" class="text-indigo-600 w-8 h-8"></i>
+                        <span class="ml-2 text-xl font-bold text-gray-900">HealthQuest</span>
+                    </div>
+                </div>
+                <div class="hidden md:ml-6 md:flex md:items-center md:space-x-8">
+                    <a href="index.html" class="nav-item text-gray-900 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Home</a>
+                        <a href="dashboard.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Dashboard</a>
+                        <a href="challenges.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Challenges</a>
+                        <a href="wellness-tracker.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Wellness Tracker</a>
+                        <a href="events-challenges.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Events Hub</a>
+                        <a href="leaderboard.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Leaderboard</a>
+                        <a href="community.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Community</a>
+                        
+                        <a href="rewards-store.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Rewards</a>
+                   
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none">
+                        <i data-feather="menu" class="h-6 w-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Points Wallet -->
+    <div class="gradient-bg text-white py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="text-center md:text-left mb-6 md:mb-0">
+                    <h2 class="text-3xl font-bold mb-2">Your Rewards Wallet</h2>
+                    <p class="text-teal-100">Earn more points by completing challenges and maintaining streaks!</p>
+                </div>
+                <div id="pointsWallet" class="bg-white bg-opacity-20 rounded-xl p-6 glow">
+                    <div class="text-center">
+                        <div class="text-5xl font-bold mb-2 flex items-center justify-center">
+                            <span class="animate-pulse">5,280</span>
+                            <i data-feather="award" class="w-10 h-10 ml-2 text-yellow-300"></i>
+                        </div>
+                        <p class="text-teal-100 font-medium">Wellness Points</p>
+                        <div class="mt-4 flex justify-center space-x-3">
+                            <button id="earnMoreBtn" class="bg-white text-teal-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-50 transition duration-300">
+                                <i data-feather="plus" class="w-4 h-4 inline mr-1"></i> Earn More
+                            </button>
+                            <button id="redeemPointsBtn" class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition duration-300">
+                                Redeem Points
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-10 grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white bg-opacity-20 rounded-lg p-4 text-center">
+                    <div id="dayStreak" class="text-2xl font-bold">28</div>
+                    <p class="text-sm text-teal-100">Day Streak</p>
+                </div>
+                <div class="bg-white bg-opacity-20 rounded-lg p-4 text-center">
+                    <div id="badgesEarned" class="text-2xl font-bold">14</div>
+                    <p class="text-sm text-teal-100">Badges Earned</p>
+                </div>
+                <div class="bg-white bg-opacity-20 rounded-lg p-4 text-center">
+                    <div id="leaderboardRank" class="text-2xl font-bold">#5</div>
+                    <p class="text-sm text-teal-100">Leaderboard Rank</p>
+                </div>
+                <div class="bg-white bg-opacity-20 rounded-lg p-4 text-center">
+                    <div id="weeklyGoal" class="text-2xl font-bold">82%</div>
+                    <p class="text-sm text-teal-100">Weekly Goal</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Redeemable Rewards -->
+        <section class="mb-12">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">
+                    <i data-feather="shopping-bag" class="w-6 h-6 text-indigo-600 inline mr-2"></i>
+                    Reward Store
+                </h2>
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm text-gray-600">Filter:</span>
+                    <select id="rewardFilter" class="bg-white border border-gray-200 rounded-lg px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                        <option value="all">All Rewards</option>
+                        <option value="virtual">Virtual Items</option>
+                        <option value="real">Real-World Perks</option>
+                        <option value="health">Health Discounts</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="rewardsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Rewards will be dynamically generated here -->
+            </div>
+
+            <!-- Coming Soon Section -->
+            <div class="mt-10 bg-gradient-to-r from-teal-50 to-blue-50 rounded-xl p-6 border-2 border-dashed border-teal-200">
+                <div class="text-center">
+                    <h3 class="text-xl font-bold text-teal-800 mb-2">More Rewards Coming Soon!</h3>
+                    <p class="text-teal-600 mb-4">We're partnering with health brands to bring you exclusive discounts and real-world perks</p>
+                    <button id="notifyMeBtn" class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium transition duration-300 inline-flex items-center">
+                        <i data-feather="bell" class="w-4 h-4 mr-2"></i> Notify Me
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Badge Showcase -->
+        <section class="mb-12">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">
+                    <i data-feather="award" class="w-6 h-6 text-yellow-500 inline mr-2"></i>
+                    Badge Collection
+                </h2>
+                <div class="flex items-center">
+                    <span class="text-sm bg-green-100 text-green-800 px-3 py-1 rounded-full">
+                        <span id="badgesCollected" class="font-bold">14</span> collected
+                    </span>
+                    <span class="mx-2 text-gray-400">|</span>
+                    <span class="text-sm bg-gray-100 text-gray-800 px-3 py-1 rounded-full">
+                        <span id="badgesRemaining" class="font-bold">26</span> remaining
+                    </span>
+                </div>
+            </div>
+
+            <div id="badgesContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                <!-- Badges will be dynamically generated here -->
+            </div>
+        </section>
+
+        <!-- Milestone Progress -->
+        <section>
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">
+                <i data-feather="flag" class="w-6 h-6 text-indigo-600 inline mr-2"></i>
+                Your Milestones
+            </h2>
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="font-medium text-gray-800">Wellness Explorer</h3>
+                        <span id="wellnessLevel" class="text-sm bg-indigo-100 text-indigo-800 px-2 py-1 rounded-full">Level 5</span>
+                    </div>
+                    <div class="progress-bar bg-gray-200 w-full">
+                        <div id="wellnessProgress" class="bg-gradient-to-r from-indigo-500 to-teal-400 h-full rounded-full" style="width: 75%"></div>
+                    </div>
+                    <div class="flex justify-between mt-1">
+                        <span id="wellnessXP" class="text-xs text-gray-500">750/1000 XP</span>
+                        <span id="wellnessNextLevel" class="text-xs text-gray-500">75% to next level</span>
+                    </div>
+                </div>
+
+                <div id="milestonesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Milestones will be dynamically generated here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+   
+    <!-- Achievement Unlocked Modal -->
+    <div id="achievement-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-md text-center animate__animated animate__bounceIn">
+            <div id="achievement-icon" class="bg-yellow-100 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-feather="award" class="w-12 h-12 text-yellow-500"></i>
+            </div>
+            <h3 id="achievement-title" class="text-2xl font-bold text-gray-800 mb-2">Achievement Unlocked!</h3>
+            <p id="achievement-desc" class="text-gray-600 mb-6">You've earned the "Hydration Hero" badge for completing 7 days of water tracking!</p>
+            <button id="close-achievement" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-medium transition duration-300">
+                Awesome!
+            </button>
+        </div>
+    </div>
+
+    <!-- Redeem Confirmation Modal -->
+    <div id="redeem-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-md text-center">
+            <div class="bg-green-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-feather="check-circle" class="w-10 h-10 text-green-500"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">Reward Redeemed!</h3>
+            <p id="redeem-message" class="text-gray-600 mb-6">You have successfully redeemed your reward.</p>
+            <button id="close-redeem" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-medium transition duration-300">
+                Continue
+            </button>
+        </div>
+    </div>
+
+    <!-- Insufficient Points Modal -->
+    <div id="insufficient-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-md text-center">
+            <div class="bg-red-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-feather="alert-circle" class="w-10 h-10 text-red-500"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">Insufficient Points</h3>
+            <p id="insufficient-message" class="text-gray-600 mb-6">You don't have enough points to redeem this reward.</p>
+            <button id="close-insufficient" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-medium transition duration-300">
+                OK
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // User data structure
+        const userData = {
+            points: 5280,
+            dayStreak: 28,
+            badgesEarned: 14,
+            leaderboardRank: 5,
+            weeklyGoal: 82,
+            wellnessLevel: 5,
+            wellnessXP: 750,
+            wellnessMaxXP: 1000,
+            badges: [
+                { id: 1, name: "Energizer", description: "Complete 5 workouts in a week to earn this badge", earned: true, icon: "zap", color: "yellow" },
+                { id: 2, name: "Hydration Hero", description: "Drink 8 glasses of water daily for 7 consecutive days", earned: true, icon: "droplet", color: "blue" },
+                { id: 3, name: "Early Bird", description: "Wake up before 7am for 10 consecutive days", earned: true, icon: "sunrise", color: "green" },
+                { id: 4, name: "Sleep Master", description: "Log 8+ hours of sleep for 5 nights", earned: false, icon: "moon", color: "gray" },
+                { id: 5, name: "Cardio King", description: "Run 5K in under 30 minutes", earned: false, icon: "activity", color: "gray" },
+                { id: 6, name: "Consistency", description: "Maintain a 20-day activity streak", earned: false, icon: "repeat", color: "gray" },
+                { id: 7, name: "Meditation Master", description: "Complete 10 meditation sessions", earned: true, icon: "wind", color: "purple" },
+                { id: 8, name: "Nutrition Pro", description: "Log meals for 14 consecutive days", earned: true, icon: "coffee", color: "orange" },
+                { id: 9, name: "Step Champion", description: "Reach 10,000 steps daily for 7 days", earned: false, icon: "trending-up", color: "gray" },
+                { id: 10, name: "Yoga Guru", description: "Complete 15 yoga sessions", earned: true, icon: "activity", color: "pink" }
+            ],
+            rewards: [
+                { id: 1, name: "Golden Avatar Frame", description: "Show off your achievements with this exclusive frame", cost: 500, category: "virtual", rarity: "Rare Item", color: "yellow", image: "http://static.photos/abstract/640x360/101" },
+                { id: 2, name: "Mountain Theme", description: "Unlock this serene mountain wallpaper for your profile", cost: 300, category: "virtual", rarity: "Common Item", color: "blue", image: "http://static.photos/nature/640x360/201" },
+                { id: 3, name: "Animated Badge", description: "Sparkling animation for your profile badges", cost: 750, category: "virtual", rarity: "Epic Item", color: "purple", image: "http://static.photos/technology/640x360/301" },
+                { id: 4, name: "Premium Workout Plan", description: "Access to exclusive workout routines", cost: 1200, category: "health", rarity: "Premium Item", color: "green", image: "http://static.photos/fitness/640x360/401" },
+                { id: 5, name: "Fitness Tracker Discount", description: "20% off on fitness trackers", cost: 800, category: "real", rarity: "Limited Offer", color: "red", image: "http://static.photos/technology/640x360/501" },
+                { id: 6, name: "Nutrition Consultation", description: "Free session with a nutrition expert", cost: 1500, category: "health", rarity: "Premium Service", color: "teal", image: "http://static.photos/food/640x360/601" }
+            ],
+            milestones: [
+                { id: 1, name: "Bronze Achiever", description: "Earn 10 badges of any type", current: 8, target: 10, color: "yellow", borderColor: "border-yellow-500" },
+                { id: 2, name: "Silver Achiever", description: "Earn 25 badges of any type", current: 7, target: 25, color: "gray", borderColor: "border-gray-300" },
+                { id: 3, name: "30-Day Streak", description: "Maintain activity for 30 consecutive days", current: 18, target: 30, color: "gray", borderColor: "border-gray-300" },
+                { id: 4, name: "Mindfulness Master", description: "Complete 50 meditation sessions", current: 21, target: 50, color: "purple", borderColor: "border-purple-500" }
+            ],
+            redeemedRewards: []
+        };
+
+        // DOM Elements
+        const pointsWallet = document.getElementById('pointsWallet');
+        const dayStreak = document.getElementById('dayStreak');
+        const badgesEarned = document.getElementById('badgesEarned');
+        const leaderboardRank = document.getElementById('leaderboardRank');
+        const weeklyGoal = document.getElementById('weeklyGoal');
+        const badgesCollected = document.getElementById('badgesCollected');
+        const badgesRemaining = document.getElementById('badgesRemaining');
+        const wellnessLevel = document.getElementById('wellnessLevel');
+        const wellnessProgress = document.getElementById('wellnessProgress');
+        const wellnessXP = document.getElementById('wellnessXP');
+        const wellnessNextLevel = document.getElementById('wellnessNextLevel');
+        const rewardsContainer = document.getElementById('rewardsContainer');
+        const badgesContainer = document.getElementById('badgesContainer');
+        const milestonesContainer = document.getElementById('milestonesContainer');
+        const rewardFilter = document.getElementById('rewardFilter');
+        const earnMoreBtn = document.getElementById('earnMoreBtn');
+        const redeemPointsBtn = document.getElementById('redeemPointsBtn');
+        const notifyMeBtn = document.getElementById('notifyMeBtn');
+        const signInBtn = document.getElementById('signInBtn');
+
+        // Initialize the page
+        function initPage() {
+            updateUserStats();
+            renderRewards();
+            renderBadges();
+            renderMilestones();
+            setupEventListeners();
+            
+            // Randomly show achievement modal (demo)
+            if (Math.random() > 0.7) {
+                showRandomAchievement();
+            }
+        }
+
+        // Update user statistics
+        function updateUserStats() {
+            // Update points
+            pointsWallet.querySelector('.animate-pulse').textContent = userData.points.toLocaleString();
+            
+            // Update stats
+            dayStreak.textContent = userData.dayStreak;
+            badgesEarned.textContent = userData.badgesEarned;
+            leaderboardRank.textContent = `#${userData.leaderboardRank}`;
+            weeklyGoal.textContent = `${userData.weeklyGoal}%`;
+            
+            // Update badge counts
+            const earnedBadges = userData.badges.filter(badge => badge.earned).length;
+            const totalBadges = userData.badges.length;
+            badgesCollected.textContent = earnedBadges;
+            badgesRemaining.textContent = totalBadges - earnedBadges;
+            
+            // Update wellness level
+            const wellnessPercentage = (userData.wellnessXP / userData.wellnessMaxXP) * 100;
+            wellnessLevel.textContent = `Level ${userData.wellnessLevel}`;
+            wellnessProgress.style.width = `${wellnessPercentage}%`;
+            wellnessXP.textContent = `${userData.wellnessXP}/${userData.wellnessMaxXP} XP`;
+            wellnessNextLevel.textContent = `${Math.round(wellnessPercentage)}% to next level`;
+        }
+
+        // Render rewards
+        function renderRewards() {
+            const filterValue = rewardFilter.value;
+            let filteredRewards = userData.rewards;
+            
+            if (filterValue !== 'all') {
+                filteredRewards = userData.rewards.filter(reward => reward.category === filterValue);
+            }
+            
+            rewardsContainer.innerHTML = '';
+            
+            filteredRewards.forEach(reward => {
+                const isRedeemed = userData.redeemedRewards.includes(reward.id);
+                const canAfford = userData.points >= reward.cost;
+                
+                const rewardCard = document.createElement('div');
+                rewardCard.className = `bg-white rounded-xl shadow-md overflow-hidden reward-card ${isRedeemed ? 'locked' : ''}`;
+                rewardCard.innerHTML = `
+                    <div class="relative h-48 bg-gradient-to-r from-${reward.color}-100 to-${reward.color}-50 flex items-center justify-center">
+                        <img src="${reward.image}" class="w-full h-full object-cover" alt="${reward.name}">
+                        <div class="absolute top-2 right-2 bg-${reward.color}-500 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            ${reward.cost} PTS
+                        </div>
+                        ${isRedeemed ? '<div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center"><span class="text-white font-bold text-lg">REDEEMED</span></div>' : ''}
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">${reward.name}</h3>
+                        <p class="text-gray-600 mb-4">${reward.description}</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-500">${reward.rarity}</span>
+                            <button class="redeem-btn ${isRedeemed || !canAfford ? 'bg-gray-400 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700'} text-white px-4 py-2 rounded-lg text-sm font-medium transition duration-300" 
+                                    data-id="${reward.id}" ${isRedeemed || !canAfford ? 'disabled' : ''}>
+                                ${isRedeemed ? 'Redeemed' : (canAfford ? 'Redeem' : 'Need Points')}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                rewardsContainer.appendChild(rewardCard);
+            });
+            
+            // Re-attach event listeners to redeem buttons
+            attachRedeemEventListeners();
+        }
+
+        // Render badges
+        function renderBadges() {
+            badgesContainer.innerHTML = '';
+            
+            userData.badges.forEach(badge => {
+                const badgeCard = document.createElement('div');
+                badgeCard.className = `badge-card ${badge.earned ? 'bg-white' : 'bg-gray-50'} p-4 rounded-lg shadow text-center tooltip`;
+                badgeCard.innerHTML = `
+                    <div class="bg-${badge.color}-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-3 ${badge.earned ? 'pulse' : ''}">
+                        <i data-feather="${badge.icon}" class="w-8 h-8 text-${badge.color}-500"></i>
+                    </div>
+                    <h4 class="font-bold ${badge.earned ? 'text-gray-800' : 'text-gray-500'}">${badge.name}</h4>
+                    <span class="text-xs text-${badge.color}-600 mt-1 block">${badge.earned ? 'Earned' : 'Locked'}</span>
+                    <div class="tooltiptext">${badge.description}</div>
+                `;
+                
+                badgesContainer.appendChild(badgeCard);
+            });
+            
+            // Update feather icons
+            feather.replace();
+        }
+
+        // Render milestones
+        function renderMilestones() {
+            milestonesContainer.innerHTML = '';
+            
+            userData.milestones.forEach(milestone => {
+                const percentage = (milestone.current / milestone.target) * 100;
+                const isCompleted = milestone.current >= milestone.target;
+                
+                const milestoneCard = document.createElement('div');
+                milestoneCard.className = `${milestone.borderColor} border-l-4 pl-4`;
+                milestoneCard.innerHTML = `
+                    <h4 class="font-bold text-gray-800 mb-2">${milestone.name}</h4>
+                    <p class="text-sm text-gray-600 mb-3">${milestone.description}</p>
+                    <div class="flex items-center">
+                        <div class="progress-bar bg-gray-200 w-3/4">
+                            <div class="bg-${milestone.color}-500 h-full rounded-full" style="width: ${percentage}%"></div>
+                        </div>
+                        <span class="text-xs text-${milestone.color}-600 ml-2 font-medium">${milestone.current}/${milestone.target}</span>
+                    </div>
+                `;
+                
+                milestonesContainer.appendChild(milestoneCard);
+            });
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Reward filter
+            rewardFilter.addEventListener('change', renderRewards);
+            
+            // Earn more points button
+            earnMoreBtn.addEventListener('click', function() {
+                // Simulate earning points through an activity
+                const earnedPoints = Math.floor(Math.random() * 100) + 50;
+                userData.points += earnedPoints;
+                
+                // Update UI
+                updateUserStats();
+                renderRewards();
+                
+                // Show notification
+                showNotification(`You earned ${earnedPoints} points! Keep going!`);
+            });
+            
+            // Redeem points button
+            redeemPointsBtn.addEventListener('click', function() {
+                // Show all redeemable rewards
+                rewardFilter.value = 'all';
+                renderRewards();
+                
+                // Scroll to rewards section
+                document.querySelector('#rewardsContainer').scrollIntoView({ 
+                    behavior: 'smooth' 
+                });
+            });
+            
+            // Notify me button
+            notifyMeBtn.addEventListener('click', function() {
+                showNotification("We'll notify you when new rewards are available!");
+                this.textContent = "Notified!";
+                this.disabled = true;
+            });
+            
+            // Sign in button
+            signInBtn.addEventListener('click', function() {
+                showNotification("Sign in functionality would be implemented here.");
+            });
+            
+            // Close modals
+            document.getElementById('close-achievement').addEventListener('click', function() {
+                document.getElementById('achievement-modal').classList.add('hidden');
+            });
+            
+            document.getElementById('close-redeem').addEventListener('click', function() {
+                document.getElementById('redeem-modal').classList.add('hidden');
+            });
+            
+            document.getElementById('close-insufficient').addEventListener('click', function() {
+                document.getElementById('insufficient-modal').classList.add('hidden');
+            });
+        }
+
+        // Attach event listeners to redeem buttons
+        function attachRedeemEventListeners() {
+            const redeemButtons = document.querySelectorAll('.redeem-btn');
+            
+            redeemButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const rewardId = parseInt(this.getAttribute('data-id'));
+                    redeemReward(rewardId);
+                });
+            });
+        }
+
+        // Redeem a reward
+        function redeemReward(rewardId) {
+            const reward = userData.rewards.find(r => r.id === rewardId);
+            
+            if (!reward) return;
+            
+            if (userData.points >= reward.cost) {
+                // Deduct points
+                userData.points -= reward.cost;
+                
+                // Add to redeemed rewards
+                userData.redeemedRewards.push(rewardId);
+                
+                // Update UI
+                updateUserStats();
+                renderRewards();
+                
+                // Show success modal
+                document.getElementById('redeem-message').textContent = `You have successfully redeemed "${reward.name}" for ${reward.cost} points!`;
+                document.getElementById('redeem-modal').classList.remove('hidden');
+                
+                // Check for milestone completion
+                checkMilestoneCompletion();
+            } else {
+                // Show insufficient points modal
+                document.getElementById('insufficient-message').textContent = `You need ${reward.cost - userData.points} more points to redeem "${reward.name}".`;
+                document.getElementById('insufficient-modal').classList.remove('hidden');
+            }
+        }
+
+        // Check for milestone completion
+        function checkMilestoneCompletion() {
+            // Check badge milestones
+            const earnedBadges = userData.badges.filter(badge => badge.earned).length;
+            
+            // Update Bronze Achiever milestone
+            const bronzeMilestone = userData.milestones.find(m => m.name === "Bronze Achiever");
+            if (bronzeMilestone && earnedBadges >= bronzeMilestone.target && bronzeMilestone.current < bronzeMilestone.target) {
+                bronzeMilestone.current = bronzeMilestone.target;
+                showAchievement("Bronze Achiever", "You've earned 10 badges! Well done!", "award", "yellow");
+            } else if (bronzeMilestone) {
+                bronzeMilestone.current = Math.min(earnedBadges, bronzeMilestone.target);
+            }
+            
+            // Update Silver Achiever milestone
+            const silverMilestone = userData.milestones.find(m => m.name === "Silver Achiever");
+            if (silverMilestone) {
+                silverMilestone.current = Math.min(earnedBadges, silverMilestone.target);
+            }
+            
+            // Update wellness level based on points
+            const newWellnessLevel = Math.floor(userData.points / 1000) + 1;
+            if (newWellnessLevel > userData.wellnessLevel) {
+                userData.wellnessLevel = newWellnessLevel;
+                userData.wellnessMaxXP = userData.wellnessLevel * 1000;
+                userData.wellnessXP = userData.points % 1000;
+                
+                showAchievement("Level Up!", `You've reached Wellness Level ${userData.wellnessLevel}!`, "trending-up", "indigo");
+            } else {
+                userData.wellnessXP = userData.points % 1000;
+            }
+            
+            // Update UI
+            updateUserStats();
+            renderMilestones();
+        }
+
+        // Show achievement modal
+        function showAchievement(title, description, icon, color) {
+            document.getElementById('achievement-title').textContent = title;
+            document.getElementById('achievement-desc').textContent = description;
+            
+            const achievementIcon = document.getElementById('achievement-icon');
+            achievementIcon.className = `bg-${color}-100 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6`;
+            
+            // Update icon
+            achievementIcon.innerHTML = `<i data-feather="${icon}" class="w-12 h-12 text-${color}-500"></i>`;
+            feather.replace();
+            
+            document.getElementById('achievement-modal').classList.remove('hidden');
+        }
+
+        // Show random achievement (for demo purposes)
+        function showRandomAchievement() {
+            const achievements = [
+                { title: "Daily Goal Complete!", description: "You've completed your daily activity goal!", icon: "target", color: "green" },
+                { title: "Weekend Warrior!", description: "You stayed active over the weekend!", icon: "calendar", color: "blue" },
+                { title: "Early Riser!", description: "You completed your morning routine!", icon: "sunrise", color: "yellow" }
+            ];
+            
+            const randomAchievement = achievements[Math.floor(Math.random() * achievements.length)];
+            
+            setTimeout(() => {
+                showAchievement(
+                    randomAchievement.title,
+                    randomAchievement.description,
+                    randomAchievement.icon,
+                    randomAchievement.color
+                );
+            }, 1500);
+        }
+
+        // Show notification
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-indigo-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 fade-in';
+            notification.textContent = message;
+            
+            // Add to page
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.classList.add('opacity-0', 'transition-opacity', 'duration-500');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 3000);
+        }
+
+        // Initialize the page when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize feather icons
+            feather.replace();
+            
+            // Initialize page functionality
+            initPage();
+            
+            // Animation for badge cards
+            anime({
+                targets: '.badge-card',
+                translateY: [20, 0],
+                opacity: [0, 1],
+                delay: anime.stagger(100),
+                easing: 'easeOutQuint'
+            });
+            
+            // Tooltip position adjustment
+            const tooltips = document.querySelectorAll('.tooltip');
+            tooltips.forEach(tooltip => {
+                tooltip.addEventListener('mouseover', function() {
+                    const tt = this.querySelector('.tooltiptext');
+                    const rect = this.getBoundingClientRect();
+                    
+                    // Adjust if near right edge
+                    if (rect.right + tt.offsetWidth > window.innerWidth) {
+                        tt.style.left = 'auto';
+                        tt.style.right = '0';
+                        tt.style.transform = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

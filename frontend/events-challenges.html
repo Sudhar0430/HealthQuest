@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthQuest | Events & Challenges Hub</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #F8FAFC;
+        }
+        .event-card {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.1);
+        }
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(16, 185, 129, 0.2);
+        }
+        .countdown-timer {
+            font-family: monospace;
+            background: rgba(255,255,255,0.2);
+        }
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.5s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        .team-badge {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .gallery-item {
+            transition: all 0.3s ease;
+        }
+        .gallery-item:hover {
+            transform: scale(1.03);
+        }
+        .gradient-header {
+            background: linear-gradient(135deg, #3B82F6 0%, #10B981 100%);
+        }
+        .fade-in {
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .calendar-day:hover {
+            background-color: #f3f4f6;
+        }
+        .calendar-day.event {
+            background-color: #dbeafe;
+            color: #1e40af;
+            font-weight: 600;
+        }
+        .calendar-day.today {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10B981;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s ease;
+        }
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i data-feather="activity" class="text-indigo-600 w-8 h-8"></i>
+                        <span class="ml-2 text-xl font-bold text-gray-900">HealthQuest</span>
+                    </div>
+                </div>
+                <div class="hidden md:ml-6 md:flex md:items-center md:space-x-8">
+                    <a href="index.html" class="nav-item text-gray-900 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Home</a>
+                    <a href="dashboard.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Dashboard</a>
+                    <a href="challenges.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Challenges</a>
+                    <a href="wellness-tracker.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Wellness Tracker</a>
+                    <a href="events-challenges.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Events Hub</a>
+                    <a href="leaderboard.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Leaderboard</a>
+                    <a href="community.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Community</a>
+                    
+                    <a href="rewards-store.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Rewards</a>
+                    
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Header -->
+    <div class="gradient-header text-white py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto text-center">
+            <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">
+                Events & Challenges Hub
+            </h1>
+            <p class="mt-3 max-w-2xl mx-auto text-xl">
+                Join global movements, team battles, and exciting wellness events
+            </p>
+            <div class="mt-6 flex justify-center space-x-4">
+                <button id="viewCalendarBtn" class="bg-white text-indigo-600 font-bold py-3 px-6 rounded-full hover:bg-indigo-50 transition duration-300">
+                    <i data-feather="calendar" class="w-5 h-5 inline mr-2"></i> View Calendar
+                </button>
+                <button id="createTeamBtn" class="bg-indigo-700 bg-opacity-70 text-white font-bold py-3 px-6 rounded-full hover:bg-opacity-80 transition duration-300">
+                    <i data-feather="users" class="w-5 h-5 inline mr-2"></i> Create Team
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Upcoming Events Section -->
+        <section class="mb-12">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">
+                    <i data-feather="calendar" class="w-6 h-6 text-indigo-600 inline mr-2"></i>
+                    Upcoming Events
+                </h2>
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm text-gray-600">Filter:</span>
+                    <select id="eventFilter" class="bg-white border border-gray-200 rounded-lg px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                        <option value="all">All Events</option>
+                        <option value="live">Live Now</option>
+                        <option value="virtual">Virtual</option>
+                        <option value="local">Local Meetups</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="eventsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Events will be dynamically generated here -->
+            </div>
+
+            <div class="text-center mt-8">
+                <button id="viewAllEventsBtn" class="border-2 border-dashed border-gray-300 hover:border-indigo-300 rounded-lg px-6 py-3 text-indigo-600 font-medium transition duration-300 inline-flex items-center">
+                    <i data-feather="plus" class="w-5 h-5 mr-2"></i> View All Events (12+)
+                </button>
+            </div>
+        </section>
+
+        <!-- Team Battles Section -->
+        <section class="mb-12 bg-indigo-50 rounded-xl p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">
+                    <i data-feather="users" class="w-6 h-6 text-indigo-600 inline mr-2"></i>
+                    Team Battles
+                </h2>
+                <button id="createTeamMainBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition duration-300">
+                    <i data-feather="plus" class="w-4 h-4 inline mr-1"></i> Create Team
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Team Leaderboard -->
+                <div class="bg-white rounded-lg shadow-md overflow-hidden lg:col-span-2">
+                    <div class="p-6">
+                        <h3 class="font-bold text-gray-800 mb-4">Current Team Rankings</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rank</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Team</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Challenge</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Points</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="teamLeaderboard" class="bg-white divide-y divide-gray-200">
+                                    <!-- Teams will be dynamically generated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <a href="#" class="text-sm text-indigo-600 hover:text-indigo-800">View Full Leaderboard →</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Your Team Progress -->
+                <div id="yourTeamCard" class="bg-white rounded-lg shadow-md overflow-hidden">
+                    <!-- Your team content will be dynamically generated here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Global Challenges Section -->
+        <section class="mb-12">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">
+                    <i data-feather="globe" class="w-6 h-6 text-blue-600 inline mr-2"></i>
+                    Global Challenges
+                </h2>
+                <a href="#" class="text-sm text-blue-600 hover:text-blue-800 font-medium">
+                    View All Challenges <i data-feather="arrow-right" class="w-4 h-4 inline"></i>
+                </a>
+            </div>
+
+            <div id="challengesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Challenges will be dynamically generated here -->
+            </div>
+        </section>
+
+        <!-- Event Highlights Gallery -->
+        <section>
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">
+                    <i data-feather="image" class="w-6 h-6 text-indigo-600 inline mr-2"></i>
+                    Event Highlights
+                </h2>
+                <button id="shareMomentBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition duration-300">
+                    <i data-feather="plus" class="w-4 h-4 inline mr-1"></i> Share Your Moment
+                </button>
+            </div>
+
+            <div id="galleryContainer" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <!-- Gallery items will be dynamically generated here -->
+            </div>
+
+            <div class="text-center mt-8">
+                <button id="viewMoreHighlightsBtn" class="border-2 border-dashed border-gray-300 hover:border-indigo-300 rounded-lg px-6 py-3 text-indigo-600 font-medium transition duration-300 inline-flex items-center">
+                    <i data-feather="grid" class="w-5 h-5 mr-2"></i> View More Highlights
+                </button>
+            </div>
+        </section>
+    </main>
+
+    
+
+    <!-- Modals -->
+    <div id="calendarModal" class="modal">
+        <div class="modal-content p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Event Calendar</h3>
+                <button class="close-modal text-gray-500 hover:text-gray-700">
+                    <i data-feather="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="mb-4 flex justify-between items-center">
+                <button id="prevMonth" class="p-2 hover:bg-gray-100 rounded-lg">
+                    <i data-feather="chevron-left" class="w-5 h-5"></i>
+                </button>
+                <h4 id="currentMonth" class="text-lg font-semibold">October 2023</h4>
+                <button id="nextMonth" class="p-2 hover:bg-gray-100 rounded-lg">
+                    <i data-feather="chevron-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="calendar-grid mb-2">
+                <div class="text-center text-sm font-medium text-gray-500">Sun</div>
+                <div class="text-center text-sm font-medium text-gray-500">Mon</div>
+                <div class="text-center text-sm font-medium text-gray-500">Tue</div>
+                <div class="text-center text-sm font-medium text-gray-500">Wed</div>
+                <div class="text-center text-sm font-medium text-gray-500">Thu</div>
+                <div class="text-center text-sm font-medium text-gray-500">Fri</div>
+                <div class="text-center text-sm font-medium text-gray-500">Sat</div>
+            </div>
+            <div id="calendarDays" class="calendar-grid">
+                <!-- Calendar days will be generated here -->
+            </div>
+        </div>
+    </div>
+
+    <div id="createTeamModal" class="modal">
+        <div class="modal-content p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Create New Team</h3>
+                <button class="close-modal text-gray-500 hover:text-gray-700">
+                    <i data-feather="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <form id="createTeamForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Team Name</label>
+                    <input type="text" id="teamName" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-200" placeholder="Enter team name" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Team Description</label>
+                    <textarea id="teamDescription" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-200" rows="3" placeholder="Describe your team" required></textarea>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Select Challenge</label>
+                    <select id="teamChallenge" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-200" required>
+                        <option value="">Select a challenge</option>
+                        <option value="walk100k">Walk 100K in October</option>
+                        <option value="hydration">30-Day Hydration Challenge</option>
+                        <option value="yoga">Sunrise Yoga Week</option>
+                        <option value="mindfulness">21-Day Mindfulness</option>
+                    </select>
+                </div>
+                <div class="flex space-x-4">
+                    <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg font-medium transition duration-300">
+                        Create Team
+                    </button>
+                    <button type="button" class="close-modal flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 py-3 rounded-lg font-medium transition duration-300">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="shareMomentModal" class="modal">
+        <div class="modal-content p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Share Your Moment</h3>
+                <button class="close-modal text-gray-500 hover:text-gray-700">
+                    <i data-feather="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <form id="shareMomentForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Upload Photo</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center cursor-pointer" id="uploadArea">
+                        <i data-feather="upload" class="w-8 h-8 text-gray-400 mx-auto mb-2"></i>
+                        <p class="text-sm text-gray-600">Click to upload or drag and drop</p>
+                        <input type="file" id="momentPhoto" class="hidden" accept="image/*">
+                    </div>
+                    <div id="uploadPreview" class="hidden mt-2">
+                        <img id="previewImage" class="w-full h-32 object-cover rounded-lg">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Caption</label>
+                    <textarea id="momentCaption" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-200" rows="3" placeholder="Share your experience..." required></textarea>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Tag Challenge</label>
+                    <select id="momentChallenge" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                        <option value="">Select a challenge</option>
+                        <option value="walk100k">Walk 100K in October</option>
+                        <option value="hydration">30-Day Hydration Challenge</option>
+                        <option value="yoga">Sunrise Yoga Week</option>
+                        <option value="mindfulness">21-Day Mindfulness</option>
+                    </select>
+                </div>
+                <div class="flex space-x-4">
+                    <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg font-medium transition duration-300">
+                        Share Moment
+                    </button>
+                    <button type="button" class="close-modal flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 py-3 rounded-lg font-medium transition duration-300">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="teamChatModal" class="modal">
+        <div class="modal-content p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Team Chat</h3>
+                <button class="close-modal text-gray-500 hover:text-gray-700">
+                    <i data-feather="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div id="chatMessages" class="h-64 overflow-y-auto mb-4 space-y-3">
+                <!-- Chat messages will appear here -->
+            </div>
+            <div class="flex space-x-2">
+                <input type="text" id="chatInput" class="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-200" placeholder="Type a message...">
+                <button id="sendMessage" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg">
+                    <i data-feather="send" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="teamStatsModal" class="modal">
+        <div class="modal-content p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Team Statistics</h3>
+                <button class="close-modal text-gray-500 hover:text-gray-700">
+                    <i data-feather="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div id="teamStatsContent">
+                <!-- Team stats will be displayed here -->
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+   <script>
+    // Application Data Structure
+    const appData = {
+        user: {
+            name: "Alex Johnson",
+            username: "@alexj",
+            avatar: "https://i.pravatar.cc/150?img=12",
+            points: 5280,
+            joinedEvents: [1, 3],
+            joinedChallenges: [1],
+            team: {
+                id: 3,
+                name: "Mindful Movers",
+                avatar: "https://i.pravatar.cc/150?img=32",
+                members: 4,
+                points: 8250,
+                rank: 5,
+                challenge: "Sunrise Yoga Week",
+                progress: 5,
+                target: 7,
+                streak: 5
+            }
+        },
+        events: [
+            {
+                id: 1,
+                name: "Global Step Challenge",
+                description: "Join millions worldwide in our annual step challenge! Target: 100K steps this month.",
+                date: "October 1-31, 2023",
+                endDate: "2023-10-31T23:59:59",
+                type: "global",
+                status: "live",
+                participants: 24589,
+                avgProgress: 42,
+                userProgress: 65,
+                image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=500&h=300&fit=crop",
+                tags: ["Global Challenge"]
+            },
+            {
+                id: 2,
+                name: "Sunrise Yoga Week",
+                description: "Daily 6AM live yoga sessions with world-class instructors. All levels welcome!",
+                date: "November 5-11, 2023",
+                endDate: "2023-11-05T06:00:00",
+                type: "virtual",
+                status: "upcoming",
+                participants: 3241,
+                spots: "Unlimited",
+                image: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=500&h=300&fit=crop",
+                tags: ["Virtual Event"]
+            },
+            {
+                id: 3,
+                name: "Trail Trekker Challenge",
+                description: "Team up to conquer virtual trails! Compete for the fastest cumulative hiking distance.",
+                date: "December 1-15, 2023",
+                endDate: "2023-12-01T00:00:00",
+                type: "team",
+                status: "upcoming",
+                teams: 124,
+                avgTeamSize: 5,
+                image: "https://images.unsplash.com/photo-1551632811-561732d1e306?w=500&h=300&fit=crop",
+                tags: ["Team Event"]
+            }
+        ],
+        teams: [
+            {
+                id: 1,
+                name: "Fit Warriors",
+                avatar: "https://i.pravatar.cc/150?img=30",
+                members: 5,
+                challenge: "100K Steps Challenge",
+                progress: 89,
+                points: 12450,
+                rank: 1
+            },
+            {
+                id: 2,
+                name: "Hydration Heroes",
+                avatar: "https://i.pravatar.cc/150?img=31",
+                members: 7,
+                challenge: "30-Day Water Challenge",
+                progress: 76,
+                points: 10780,
+                rank: 2
+            },
+            {
+                id: 3,
+                name: "Mindful Movers",
+                avatar: "https://i.pravatar.cc/150?img=32",
+                members: 4,
+                challenge: "Sunrise Yoga Week",
+                progress: 65,
+                points: 8250,
+                rank: 5
+            }
+        ],
+        challenges: [
+            {
+                id: 1,
+                name: "Walk 100K in October",
+                description: "Global walking challenge",
+                type: "global",
+                status: "active",
+                participants: 62450,
+                avgProgress: 42,
+                daysLeft: 15,
+                progress: 60,
+                image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=500&h=300&fit=crop",
+                tags: ["Global Challenge"]
+            },
+            {
+                id: 2,
+                name: "30-Day Hydration",
+                description: "Stay hydrated challenge",
+                type: "global",
+                status: "active",
+                participants: 28750,
+                avgProgress: 30,
+                daysLeft: 21,
+                progress: 30,
+                image: "https://images.unsplash.com/photo-1551269901-5c5e14c25df7?w=500&h=300&fit=crop",
+                tags: ["New Launch"]
+            },
+            {
+                id: 3,
+                name: "21-Day Mindfulness",
+                description: "Meditation challenge",
+                type: "global",
+                status: "upcoming",
+                startDate: "2023-11-01T00:00:00",
+                image: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=500&h=300&fit=crop",
+                tags: ["Coming Soon"]
+            }
+        ],
+        gallery: [
+            {
+                id: 1,
+                image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=500&h=300&fit=crop",
+                user: {
+                    name: "Sarah Johnson",
+                    username: "@sarahj",
+                    avatar: "https://i.pravatar.cc/150?img=1"
+                },
+                caption: "Crushed the team HIIT challenge with these legends! #FitWarriors",
+                likes: 24,
+                timeAgo: "2 days ago"
+            },
+            {
+                id: 2,
+                image: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=500&h=300&fit=crop",
+                user: {
+                    name: "Michael Chen",
+                    username: "@michaelc",
+                    avatar: "https://i.pravatar.cc/150?img=5"
+                },
+                caption: "5AM sunrise yoga - Day 3 complete! #MorningRoutine",
+                likes: 18,
+                timeAgo: "1 week ago"
+            }
+        ],
+        calendar: {
+            currentMonth: 9, // October (0-indexed)
+            currentYear: 2023,
+            events: {
+                "2023-10-15": ["Global Step Challenge Midpoint"],
+                "2023-10-31": ["Global Step Challenge Ends"],
+                "2023-11-05": ["Sunrise Yoga Week Starts"],
+                "2023-11-11": ["Sunrise Yoga Week Ends"],
+                "2023-12-01": ["Trail Trekker Challenge Starts"]
+            }
+        },
+        teamChat: [
+            {
+                user: "Alex Johnson",
+                message: "Great session this morning team!",
+                time: "2 hours ago"
+            },
+            {
+                user: "Sarah Chen",
+                message: "Loved the energy today! Let's keep the streak going!",
+                time: "1 hour ago"
+            }
+        ]
+    };
+
+    // API Service functions (inline version to avoid 404 error)
+    const API_BASE_URL = 'http://localhost:5000/api';
+
+    const teamAPI = {
+        createTeam: async (teamData) => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/teams/create`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(teamData),
+                });
+                return await response.json();
+            } catch (error) {
+                console.error('Error creating team:', error);
+                return { success: false, message: 'Failed to create team' };
+            }
+        },
+        getAllTeams: async () => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/teams`);
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching teams:', error);
+                return { success: false, message: 'Failed to fetch teams' };
+            }
+        }
+    };
+
+    const momentAPI = {
+        shareMoment: async (momentData) => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/moments/share`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(momentData),
+                });
+                return await response.json();
+            } catch (error) {
+                console.error('Error sharing moment:', error);
+                return { success: false, message: 'Failed to share moment' };
+            }
+        },
+        getAllMoments: async () => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/moments`);
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching moments:', error);
+                return { success: false, message: 'Failed to fetch moments' };
+            }
+        }
+    };
+
+    // Modal Functions
+    function openCreateTeamModal() {
+        document.getElementById('createTeamModal').classList.add('active');
+    }
+
+    function openShareMomentModal() {
+        document.getElementById('shareMomentModal').classList.add('active');
+    }
+
+    function openCalendarModal() {
+        renderCalendar();
+        document.getElementById('calendarModal').classList.add('active');
+    }
+
+    function openTeamChatModal() {
+        renderTeamChat();
+        document.getElementById('teamChatModal').classList.add('active');
+    }
+
+    function openTeamStatsModal() {
+        renderTeamStats();
+        document.getElementById('teamStatsModal').classList.add('active');
+    }
+
+    // Initialize the application
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize feather icons
+        feather.replace();
+        
+        // Render all components
+        renderEvents();
+        renderTeamLeaderboard();
+        renderYourTeam();
+        renderChallenges();
+        renderGallery();
+        
+        // Setup event listeners
+        setupEventListeners();
+        initializeCountdownTimers();
+    });
+
+    // Render Events
+    function renderEvents() {
+        const filterValue = document.getElementById('eventFilter').value;
+        let filteredEvents = appData.events;
+        
+        if (filterValue !== 'all') {
+            filteredEvents = appData.events.filter(event => {
+                if (filterValue === 'live') return event.status === 'live';
+                if (filterValue === 'virtual') return event.type === 'virtual';
+                if (filterValue === 'local') return event.type === 'local';
+                return true;
+            });
+        }
+        
+        const eventsContainer = document.getElementById('eventsContainer');
+        eventsContainer.innerHTML = '';
+        
+        filteredEvents.forEach(event => {
+            const isJoined = appData.user.joinedEvents.includes(event.id);
+            const isLive = event.status === 'live';
+            
+            const eventCard = document.createElement('div');
+            eventCard.className = 'event-card bg-white rounded-lg overflow-hidden';
+            eventCard.innerHTML = `
+                <div class="relative h-48">
+                    <img src="${event.image}" class="w-full h-full object-cover" alt="${event.name}">
+                    ${isLive ? '<div class="absolute top-2 right-2 bg-orange-500 text-white px-2 py-1 rounded-full text-xs font-bold">LIVE NOW</div>' : ''}
+                    <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black to-transparent p-4">
+                        <span class="text-xs text-white ${event.tags[0] === 'Global Challenge' ? 'bg-blue-500' : event.tags[0] === 'Virtual Event' ? 'bg-purple-500' : 'bg-green-500'} px-2 py-1 rounded-full">${event.tags[0]}</span>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">${event.name}</h3>
+                            <p class="text-sm text-gray-600 mt-1">${event.date}</p>
+                        </div>
+                        <div class="text-xs bg-gray-100 px-2 py-1 rounded countdown-timer" data-end="${event.endDate}"></div>
+                    </div>
+                    <p class="text-gray-600 mt-3">${event.description}</p>
+                    <div class="mt-4">
+                        <div class="flex justify-between text-xs text-gray-500 mb-1">
+                            <span>Participants: ${event.participants ? event.participants.toLocaleString() : 'Teams: ' + event.teams}</span>
+                            <span>${event.avgProgress ? 'Avg. progress: ' + event.avgProgress + '%' : 'Avg. team size: ' + event.avgTeamSize}</span>
+                        </div>
+                        ${event.avgProgress ? `
+                        <div class="bg-gray-200 rounded-full h-2">
+                            <div class="bg-green-500 h-2 rounded-full" style="width: ${event.userProgress || event.avgProgress}%"></div>
+                        </div>
+                        ` : ''}
+                    </div>
+                    <div class="mt-6 flex space-x-3">
+                        <button class="event-join-btn flex-1 ${isJoined ? 'bg-green-600 hover:bg-green-700' : 'bg-indigo-600 hover:bg-indigo-700'} text-white py-2 rounded-lg text-sm font-medium transition duration-300" data-id="${event.id}">
+                            ${isJoined ? 'Joined ✓' : (event.type === 'team' ? 'Join as Team' : 'Join Challenge')}
+                        </button>
+                        <button class="event-action-btn bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 py-2 px-3 rounded-lg text-sm font-medium transition duration-300" data-id="${event.id}">
+                            <i data-feather="${isJoined ? 'share-2' : 'bell'}" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            eventsContainer.appendChild(eventCard);
+        });
+        
+        feather.replace();
+        initializeCountdownTimers();
+    }
+
+    // Render Team Leaderboard
+    function renderTeamLeaderboard() {
+        const teamLeaderboard = document.getElementById('teamLeaderboard');
+        teamLeaderboard.innerHTML = '';
+        
+        appData.teams.forEach(team => {
+            const isYourTeam = team.id === appData.user.team.id;
+            
+            const teamRow = document.createElement('tr');
+            teamRow.className = isYourTeam ? 'bg-indigo-50 hover:bg-indigo-100' : 'hover:bg-gray-50';
+            teamRow.innerHTML = `
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-2 py-1 rounded-full ${team.rank === 1 ? 'bg-yellow-100 text-yellow-800' : team.rank === 2 ? 'bg-gray-100 text-gray-800' : 'bg-indigo-100 text-indigo-800'} font-bold text-sm">${team.rank}</span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 h-10 w-10">
+                            <img class="h-10 w-10 rounded-full" src="${team.avatar}" alt="${team.name}">
+                        </div>
+                        <div class="ml-4">
+                            <div class="text-sm font-medium text-gray-900">${team.name}</div>
+                            <div class="text-sm text-gray-500">${team.members} members</div>
+                        </div>
+                    </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${team.challenge}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="${team.rank === 1 ? 'bg-yellow-500' : team.rank === 2 ? 'bg-gray-500' : 'bg-indigo-500'} h-2 rounded-full" style="width: ${team.progress}%"></div>
+                    </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    ${team.points.toLocaleString()}
+                </td>
+            `;
+            
+            teamLeaderboard.appendChild(teamRow);
+        });
+    }
+
+    // Render Your Team
+    function renderYourTeam() {
+        const team = appData.user.team;
+        const yourTeamCard = document.getElementById('yourTeamCard');
+        
+        yourTeamCard.innerHTML = `
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-gray-800 flex items-center">
+                        <span class="team-badge bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-xs font-medium mr-2">YOUR TEAM</span>
+                        <span>${team.name}</span>
+                    </h3>
+                    <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Active</span>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-800 mb-1">Current Challenge</h4>
+                        <p class="text-sm text-gray-600">${team.challenge} (${team.progress}/${team.target} sessions completed)</p>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-800 mb-1">Team Goal</h4>
+                        <p class="text-sm text-gray-600">Complete all ${team.target} yoga sessions together</p>
+                        <div class="mt-2 w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-purple-500 h-2 rounded-full" style="width: ${(team.progress / team.target) * 100}%"></div>
+                        </div>
+                        <div class="mt-1 text-xs text-gray-500">${team.progress}/${team.target} days completed</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="text-center">
+                            <div class="text-xl font-bold text-indigo-600">${team.members}</div>
+                            <div class="text-xs text-gray-600">Members</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xl font-bold text-indigo-600">${team.points.toLocaleString()}</div>
+                            <div class="text-xs text-gray-600">Points</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xl font-bold text-indigo-600">#${team.rank}</div>
+                            <div class="text-xs text-gray-600">Rank</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xl font-bold text-indigo-600">${team.streak}d</div>
+                            <div class="text-xs text-gray-600">Streak</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 space-y-3">
+                    <button class="team-chat-btn w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg text-sm font-medium transition duration-300">
+                        <i data-feather="message-square" class="w-4 h-4 inline mr-2"></i> Team Chat
+                    </button>
+                    <button class="invite-members-btn w-full bg-white border border-indigo-200 text-indigo-600 hover:bg-indigo-50 py-2 rounded-lg text-sm font-medium transition duration-300">
+                        <i data-feather="users" class="w-4 h-4 inline mr-2"></i> Invite Members
+                    </button>
+                    <button class="view-stats-btn w-full bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 py-2 rounded-lg text-sm font-medium transition duration-300">
+                        <i data-feather="activity" class="w-4 h-4 inline mr-2"></i> View Stats
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        feather.replace();
+    }
+
+    // Render Challenges
+    function renderChallenges() {
+        const challengesContainer = document.getElementById('challengesContainer');
+        challengesContainer.innerHTML = '';
+        
+        appData.challenges.forEach(challenge => {
+            const isJoined = appData.user.joinedChallenges.includes(challenge.id);
+            const isActive = challenge.status === 'active';
+            
+            const challengeCard = document.createElement('div');
+            challengeCard.className = 'bg-white rounded-lg shadow-md overflow-hidden event-card';
+            challengeCard.innerHTML = `
+                <div class="relative h-40 bg-gradient-to-r ${challenge.id === 1 ? 'from-blue-50 to-blue-100' : challenge.id === 2 ? 'from-green-50 to-green-100' : 'from-purple-50 to-purple-100'} flex items-center justify-center">
+                    <img src="${challenge.image}" class="w-full h-full object-cover opacity-50" alt="${challenge.name}">
+                    <div class="absolute text-center px-4">
+                        <span class="text-xs ${challenge.tags[0] === 'Global Challenge' ? 'bg-blue-500' : challenge.tags[0] === 'New Launch' ? 'bg-green-500' : 'bg-purple-500'} text-white px-2 py-1 rounded-full">${challenge.tags[0]}</span>
+                        <h3 class="text-xl font-bold text-gray-800 mt-2">${challenge.name}</h3>
+                    </div>
+                </div>
+                <div class="p-6">
+                    ${isActive ? `
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <div class="relative w-16 h-16">
+                                <svg class="w-full h-full" viewBox="0 0 36 36">
+                                    <circle cx="18" cy="18" r="16" fill="none" stroke="#E5E7EB" stroke-width="2"></circle>
+                                    <circle class="progress-ring__circle" cx="18" cy="18" r="16" fill="none" stroke="${challenge.id === 1 ? '#3B82F6' : '#10B981'}" stroke-width="2" stroke-dasharray="100 100" stroke-dashoffset="${100 - challenge.progress}"></circle>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <span class="text-sm font-bold ${challenge.id === 1 ? 'text-blue-600' : 'text-green-600'}">${challenge.progress}%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-bold ${challenge.id === 1 ? 'text-blue-600' : 'text-green-600'}">${challenge.participants.toLocaleString()}</div>
+                            <div class="text-xs text-gray-500">Participants</div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-500 mb-1">
+                        <span>Avg. progress: ${challenge.avgProgress}%</span>
+                        <span>Days left: ${challenge.daysLeft}</span>
+                    </div>
+                    <div class="bg-gray-200 rounded-full h-2">
+                        <div class="${challenge.id === 1 ? 'bg-gradient-to-r from-blue-500 to-green-400' : 'bg-green-500'} h-2 rounded-full" style="width: ${challenge.avgProgress}%"></div>
+                    </div>
+                    <button class="challenge-join-btn mt-4 w-full ${isJoined ? 'bg-green-600 hover:bg-green-700' : challenge.id === 1 ? 'bg-blue-600 hover:bg-blue-700' : 'bg-green-600 hover:bg-green-700'} text-white py-2 rounded-lg text-sm font-medium transition duration-300" data-id="${challenge.id}">
+                        ${isJoined ? 'Joined ✓' : 'Join Challenge'}
+                    </button>
+                    ` : `
+                    <div class="text-center py-4">
+                        <div class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full inline-block mb-3">
+                            Starts in: <span class="countdown-timer font-medium" data-end="${challenge.startDate}"></span>
+                        </div>
+                        <p class="text-gray-600 mb-4">Daily meditation and gratitude journaling challenge</p>
+                        <button class="challenge-reminder-btn bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition duration-300" data-id="${challenge.id}">
+                            <i data-feather="bell" class="w-4 h-4 inline mr-1"></i> Set Reminder
+                        </button>
+                    </div>
+                    `}
+                </div>
+            `;
+            
+            challengesContainer.appendChild(challengeCard);
+        });
+        
+        feather.replace();
+        initializeCountdownTimers();
+    }
+
+    // Render Gallery
+    function renderGallery() {
+        const galleryContainer = document.getElementById('galleryContainer');
+        galleryContainer.innerHTML = '';
+        
+        appData.gallery.forEach(item => {
+            const galleryItem = document.createElement('div');
+            galleryItem.className = 'gallery-item bg-white rounded-lg overflow-hidden shadow-md';
+            galleryItem.innerHTML = `
+                <div class="relative h-40">
+                    <img src="${item.image}" class="w-full h-full object-cover" alt="Gallery Image">
+                    <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black to-transparent p-3">
+                        <div class="flex items-center">
+                            <img src="${item.user.avatar}" class="w-6 h-6 rounded-full border border-white" alt="${item.user.name}">
+                            <span class="text-xs text-white ml-2">${item.user.username}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-3">
+                    <p class="text-sm text-gray-700">${item.caption}</p>
+                    <div class="mt-2 flex justify-between text-xs text-gray-500">
+                        <span><i data-feather="heart" class="w-3 h-3 inline"></i> ${item.likes}</span>
+                        <span>${item.timeAgo}</span>
+                    </div>
+                </div>
+            `;
+            
+            galleryContainer.appendChild(galleryItem);
+        });
+        
+        feather.replace();
+    }
+
+    // Setup Event Listeners
+    function setupEventListeners() {
+        // Event filter
+        document.getElementById('eventFilter').addEventListener('change', renderEvents);
+        
+        // View calendar button
+        document.getElementById('viewCalendarBtn').addEventListener('click', openCalendarModal);
+        
+        // Create team buttons
+        document.getElementById('createTeamBtn').addEventListener('click', openCreateTeamModal);
+        document.getElementById('createTeamMainBtn').addEventListener('click', openCreateTeamModal);
+        
+        // View all events button
+        document.getElementById('viewAllEventsBtn').addEventListener('click', function() {
+            showNotification("Loading all events...");
+            // Simulate loading more events
+            setTimeout(() => {
+                for (let i = 4; i <= 12; i++) {
+                    appData.events.push({
+                        id: i,
+                        name: `Additional Event ${i}`,
+                        description: `This is additional event number ${i}`,
+                        date: `November ${i}, 2023`,
+                        endDate: `2023-11-${i < 10 ? '0' + i : i}T23:59:59`,
+                        type: "virtual",
+                        status: "upcoming",
+                        participants: Math.floor(Math.random() * 5000) + 1000,
+                        image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=500&h=300&fit=crop",
+                        tags: ["Virtual Event"]
+                    });
+                }
+                renderEvents();
+                showNotification("12 more events loaded!");
+            }, 1000);
+        });
+        
+        // Share moment button
+        document.getElementById('shareMomentBtn').addEventListener('click', openShareMomentModal);
+        
+        // View more highlights button
+        document.getElementById('viewMoreHighlightsBtn').addEventListener('click', function() {
+            showNotification("Loading more highlights...");
+            // Simulate loading more gallery items
+            setTimeout(() => {
+                for (let i = 3; i <= 6; i++) {
+                    appData.gallery.push({
+                        id: i,
+                        image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=500&h=300&fit=crop",
+                        user: {
+                            name: "Additional User",
+                            username: "@user" + i,
+                            avatar: "https://i.pravatar.cc/150?img=" + i
+                        },
+                        caption: "Additional highlight #" + i,
+                        likes: Math.floor(Math.random() * 50),
+                        timeAgo: `${i} days ago`
+                    });
+                }
+                renderGallery();
+                showNotification("More highlights loaded!");
+            }, 1000);
+        });
+        
+        // Modal close buttons
+        document.querySelectorAll('.close-modal').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+            });
+        });
+        
+        // Calendar navigation
+        document.getElementById('prevMonth').addEventListener('click', prevMonth);
+        document.getElementById('nextMonth').addEventListener('click', nextMonth);
+        
+        // Team chat
+        document.getElementById('sendMessage').addEventListener('click', sendTeamMessage);
+        
+        // Form submissions - UPDATED FOR MONGODB
+        document.getElementById('createTeamForm').addEventListener('submit', createNewTeam);
+        document.getElementById('shareMomentForm').addEventListener('submit', shareNewMoment);
+        
+        // Upload area for share moment
+        document.getElementById('uploadArea').addEventListener('click', function() {
+            document.getElementById('momentPhoto').click();
+        });
+        document.getElementById('momentPhoto').addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    document.getElementById('uploadPreview').classList.remove('hidden');
+                    document.getElementById('previewImage').src = event.target.result;
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+        
+        // Event delegation for dynamic buttons
+        document.addEventListener('click', function(e) {
+            // Event join buttons
+            if (e.target.classList.contains('event-join-btn') || e.target.closest('.event-join-btn')) {
+                const button = e.target.classList.contains('event-join-btn') ? e.target : e.target.closest('.event-join-btn');
+                const eventId = parseInt(button.getAttribute('data-id'));
+                joinEvent(eventId);
+            }
+            
+            // Event action buttons (bell/share)
+            if (e.target.classList.contains('event-action-btn') || e.target.closest('.event-action-btn')) {
+                const button = e.target.classList.contains('event-action-btn') ? e.target : e.target.closest('.event-action-btn');
+                const eventId = parseInt(button.getAttribute('data-id'));
+                const event = appData.events.find(e => e.id === eventId);
+                const isJoined = appData.user.joinedEvents.includes(eventId);
+                
+                if (isJoined) {
+                    showNotification(`Shared "${event.name}" with friends!`);
+                } else {
+                    showNotification(`Reminder set for "${event.name}"!`);
+                }
+            }
+            
+            // Challenge join buttons
+            if (e.target.classList.contains('challenge-join-btn') || e.target.closest('.challenge-join-btn')) {
+                const button = e.target.classList.contains('challenge-join-btn') ? e.target : e.target.closest('.challenge-join-btn');
+                const challengeId = parseInt(button.getAttribute('data-id'));
+                joinChallenge(challengeId);
+            }
+            
+            // Challenge reminder buttons
+            if (e.target.classList.contains('challenge-reminder-btn') || e.target.closest('.challenge-reminder-btn')) {
+                const button = e.target.classList.contains('challenge-reminder-btn') ? e.target : e.target.closest('.challenge-reminder-btn');
+                const challengeId = parseInt(button.getAttribute('data-id'));
+                const challenge = appData.challenges.find(c => c.id === challengeId);
+                showNotification(`Reminder set for "${challenge.name}"!`);
+            }
+            
+            // Team action buttons
+            if (e.target.classList.contains('team-chat-btn')) {
+                openTeamChatModal();
+            }
+            
+            if (e.target.classList.contains('invite-members-btn')) {
+                showNotification("Share team invitation link: https://healthquest.com/teams/invite/" + appData.user.team.id);
+            }
+            
+            if (e.target.classList.contains('view-stats-btn')) {
+                openTeamStatsModal();
+            }
+        });
+    }
+
+    // Calendar Functions
+    function renderCalendar() {
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const currentMonth = appData.calendar.currentMonth;
+        const currentYear = appData.calendar.currentYear;
+        
+        document.getElementById('currentMonth').textContent = `${monthNames[currentMonth]} ${currentYear}`;
+        
+        const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        
+        const calendarDays = document.getElementById('calendarDays');
+        calendarDays.innerHTML = '';
+        
+        // Add empty cells for days before the first day of the month
+        for (let i = 0; i < firstDay; i++) {
+            const emptyDay = document.createElement('div');
+            emptyDay.className = 'calendar-day';
+            calendarDays.appendChild(emptyDay);
+        }
+        
+        // Add days of the month
+        const today = new Date();
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dayElement = document.createElement('div');
+            const dateString = `${currentYear}-${(currentMonth + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+            const hasEvent = appData.calendar.events[dateString];
+            const isToday = today.getDate() === day && today.getMonth() === currentMonth && today.getFullYear() === currentYear;
+            
+            dayElement.className = `calendar-day ${hasEvent ? 'event' : ''} ${isToday ? 'today' : ''}`;
+            dayElement.textContent = day;
+            dayElement.setAttribute('data-date', dateString);
+            
+            if (hasEvent) {
+                dayElement.addEventListener('click', function() {
+                    const events = appData.calendar.events[dateString];
+                    showNotification(`Events on ${dateString}: ${events.join(', ')}`);
+                });
+            }
+            
+            calendarDays.appendChild(dayElement);
+        }
+    }
+
+    function prevMonth() {
+        appData.calendar.currentMonth--;
+        if (appData.calendar.currentMonth < 0) {
+            appData.calendar.currentMonth = 11;
+            appData.calendar.currentYear--;
+        }
+        renderCalendar();
+    }
+
+    function nextMonth() {
+        appData.calendar.currentMonth++;
+        if (appData.calendar.currentMonth > 11) {
+            appData.calendar.currentMonth = 0;
+            appData.calendar.currentYear++;
+        }
+        renderCalendar();
+    }
+
+    // Join Event Functionality
+    function joinEvent(eventId) {
+        const event = appData.events.find(e => e.id === eventId);
+        const isJoined = appData.user.joinedEvents.includes(eventId);
+        
+        if (isJoined) {
+            showNotification(`You're already part of "${event.name}"!`);
+            return;
+        }
+        
+        // Add to user's joined events
+        appData.user.joinedEvents.push(eventId);
+        
+        // Update event participants
+        event.participants += 1;
+        
+        showNotification(`Successfully joined "${event.name}"!`);
+        
+        // Re-render events to update UI
+        renderEvents();
+    }
+
+    // Join Challenge Functionality
+    function joinChallenge(challengeId) {
+        const challenge = appData.challenges.find(c => c.id === challengeId);
+        const isJoined = appData.user.joinedChallenges.includes(challengeId);
+        
+        if (isJoined) {
+            showNotification(`You're already part of "${challenge.name}"!`);
+            return;
+        }
+        
+        // Add to user's joined challenges
+        appData.user.joinedChallenges.push(challengeId);
+        
+        // Update challenge participants
+        challenge.participants += 1;
+        
+        showNotification(`Successfully joined "${challenge.name}"!`);
+        
+        // Re-render challenges to update UI
+        renderChallenges();
+    }
+
+    // Create Team Functionality - UPDATED FOR MONGODB
+    async function createNewTeam(e) {
+        e.preventDefault();
+        
+        const teamName = document.getElementById('teamName').value;
+        const teamDescription = document.getElementById('teamDescription').value;
+        const teamChallenge = document.getElementById('teamChallenge').value;
+        
+        if (!teamName || !teamDescription || !teamChallenge) {
+            showNotification("Please fill in all fields", "error");
+            return;
+        }
+        
+        const teamData = {
+            name: teamName,
+            description: teamDescription,
+            challenge: teamChallenge,
+            createdBy: appData.user.name
+        };
+
+        try {
+            const response = await teamAPI.createTeam(teamData);
+            
+            if (response.success) {
+                showNotification(`Team "${teamName}" created successfully!`);
+                
+                // Close modal
+                document.getElementById('createTeamModal').classList.remove('active');
+                
+                // Reset form
+                document.getElementById('createTeamForm').reset();
+                
+                // Add to local appData for immediate UI update
+                const newTeam = {
+                    id: appData.teams.length + 1,
+                    name: teamName,
+                    avatar: `https://i.pravatar.cc/150?img=${30 + appData.teams.length}`,
+                    members: 1,
+                    challenge: teamChallenge,
+                    progress: 0,
+                    points: 0,
+                    rank: appData.teams.length + 1
+                };
+                
+                appData.teams.push(newTeam);
+                renderTeamLeaderboard();
+                
+            } else {
+                showNotification(response.message, "error");
+            }
+        } catch (error) {
+            console.error('Error creating team:', error);
+            showNotification('Failed to create team. Please try again.', "error");
+        }
+    }
+
+    // Share Moment Functionality - UPDATED FOR MONGODB
+    async function shareNewMoment(e) {
+        e.preventDefault();
+        
+        const momentCaption = document.getElementById('momentCaption').value;
+        const momentChallenge = document.getElementById('momentChallenge').value;
+        
+        if (!momentCaption) {
+            showNotification("Please add a caption for your moment", "error");
+            return;
+        }
+        
+        const momentData = {
+            image: document.getElementById('previewImage').src || "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=500&h=300&fit=crop",
+            caption: momentCaption,
+            challenge: momentChallenge,
+            user: {
+                name: appData.user.name,
+                username: appData.user.username,
+                avatar: appData.user.avatar
+            }
+        };
+
+        try {
+            const response = await momentAPI.shareMoment(momentData);
+            
+            if (response.success) {
+                showNotification("Your moment has been shared!");
+                
+                // Close modal
+                document.getElementById('shareMomentModal').classList.remove('active');
+                
+                // Reset form
+                document.getElementById('shareMomentForm').reset();
+                document.getElementById('uploadPreview').classList.add('hidden');
+                
+                // Add to local appData for immediate UI update
+                const newMoment = {
+                    id: appData.gallery.length + 1,
+                    image: momentData.image,
+                    user: momentData.user,
+                    caption: momentData.caption,
+                    likes: 0,
+                    timeAgo: "Just now"
+                };
+                
+                appData.gallery.unshift(newMoment);
+                renderGallery();
+                
+            } else {
+                showNotification(response.message, "error");
+            }
+        } catch (error) {
+            console.error('Error sharing moment:', error);
+            showNotification('Failed to share moment. Please try again.', "error");
+        }
+    }
+
+    // Team Chat Functionality
+    function renderTeamChat() {
+        const chatMessages = document.getElementById('chatMessages');
+        chatMessages.innerHTML = '';
+        
+        appData.teamChat.forEach(message => {
+            const messageElement = document.createElement('div');
+            messageElement.className = 'bg-gray-50 rounded-lg p-3';
+            messageElement.innerHTML = `
+                <div class="flex justify-between items-start">
+                    <span class="font-medium text-gray-800">${message.user}</span>
+                    <span class="text-xs text-gray-500">${message.time}</span>
+                </div>
+                <p class="text-gray-700 mt-1">${message.message}</p>
+            `;
+            chatMessages.appendChild(messageElement);
+        });
+        
+        // Scroll to bottom
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function sendTeamMessage() {
+        const chatInput = document.getElementById('chatInput');
+        const message = chatInput.value.trim();
+        
+        if (message) {
+            // Add new message
+            appData.teamChat.push({
+                user: appData.user.name,
+                message: message,
+                time: "Just now"
+            });
+            
+            // Clear input and re-render chat
+            chatInput.value = '';
+            renderTeamChat();
+        }
+    }
+
+    // Team Stats Functionality
+    function renderTeamStats() {
+        const team = appData.user.team;
+        const teamStatsContent = document.getElementById('teamStatsContent');
+        
+        teamStatsContent.innerHTML = `
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-blue-50 rounded-lg p-4 text-center">
+                        <div class="text-2xl font-bold text-blue-600">${team.progress}/${team.target}</div>
+                        <div class="text-sm text-blue-800">Sessions Completed</div>
+                    </div>
+                    <div class="bg-green-50 rounded-lg p-4 text-center">
+                        <div class="text-2xl font-bold text-green-600">${team.streak}</div>
+                        <div class="text-sm text-green-800">Day Streak</div>
+                    </div>
+                </div>
+                <div class="bg-purple-50 rounded-lg p-4">
+                    <h4 class="font-medium text-purple-800 mb-2">Team Progress</h4>
+                    <div class="w-full bg-purple-200 rounded-full h-2">
+                        <div class="bg-purple-600 h-2 rounded-full" style="width: ${(team.progress / team.target) * 100}%"></div>
+                    </div>
+                    <div class="mt-1 text-xs text-purple-700">${team.progress}/${team.target} sessions (${Math.round((team.progress / team.target) * 100)}%)</div>
+                </div>
+                <div class="bg-indigo-50 rounded-lg p-4">
+                    <h4 class="font-medium text-indigo-800 mb-2">Team Ranking</h4>
+                    <div class="text-3xl font-bold text-indigo-600">#${team.rank}</div>
+                    <div class="text-sm text-indigo-700">out of ${appData.teams.length} teams</div>
+                </div>
+                <div class="bg-yellow-50 rounded-lg p-4">
+                    <h4 class="font-medium text-yellow-800 mb-2">Team Points</h4>
+                    <div class="text-3xl font-bold text-yellow-600">${team.points.toLocaleString()}</div>
+                    <div class="text-sm text-yellow-700">total points earned</div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Notification System
+    function showNotification(message, type = "success") {
+        const notification = document.getElementById('notification');
+        notification.textContent = message;
+        notification.className = `notification ${type === 'success' ? 'bg-green-500' : 'bg-red-500'}`;
+        notification.classList.add('show');
+        
+        setTimeout(() => {
+            notification.classList.remove('show');
+        }, 3000);
+    }
+
+    // Initialize Countdown Timers
+    function initializeCountdownTimers() {
+        const timers = document.querySelectorAll('.countdown-timer');
+        
+        timers.forEach(timer => {
+            const endDate = timer.getAttribute('data-end');
+            const countDownDate = new Date(endDate).getTime();
+            
+            // Update the count down every 1 second
+            const x = setInterval(function() {
+                const now = new Date().getTime();
+                const distance = countDownDate - now;
+                
+                // Time calculations for days, hours, minutes and seconds
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                
+                // Display the result
+                if (distance > 0) {
+                    if (days > 0) {
+                        timer.innerHTML = days + "d " + hours + "h";
+                    } else {
+                        timer.innerHTML = hours + "h " + minutes + "m";
+                    }
+                } else {
+                    timer.innerHTML = "Started!";
+                    clearInterval(x);
+                }
+            }, 1000);
+        });
+    }
+</script>
+<script type="module" src="/frontend/api-servicet.js"></script>
+</body>
+</html>

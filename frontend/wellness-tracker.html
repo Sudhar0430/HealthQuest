@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthQuest | Wellness Tracker</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #F8FAFC;
+        }
+        .tracker-card {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.1);
+        }
+        .tracker-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2);
+        }
+        .habit-day {
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .habit-day.completed {
+            background-color: #10B981;
+            color: white;
+        }
+        .habit-day.incomplete {
+            background-color: #E5E7EB;
+            color: #6B7280;
+        }
+        .habit-day.today {
+            border: 2px solid #3B82F6;
+        }
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.5s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i data-feather="activity" class="text-indigo-600 w-8 h-8"></i>
+                        <span class="ml-2 text-xl font-bold text-gray-900">HealthQuest</span>
+                    </div>
+                </div>
+                <div class="hidden md:ml-6 md:flex md:items-center md:space-x-8">
+                    <a href="index.html" class="nav-item text-gray-900 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Home</a>
+                    <a href="dashboard.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Dashboard</a>
+                    <a href="challenges.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Challenges</a>
+                    <a href="wellness-tracker.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Wellness Tracker</a>
+                    <a href="events-challenges.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Events Hub</a>
+                    <a href="leaderboard.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Leaderboard</a>
+                    <a href="community.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Community</a>
+                
+                    <a href="rewards-store.html" class="nav-item text-gray-500 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Rewards</a>
+                    
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none">
+                        <i data-feather="menu" class="h-6 w-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Wellness Tracker</h1>
+                <p class="text-gray-600 mt-2">Track your health journey and visualize progress</p>
+            </div>
+            <div class="mt-4 md:mt-0">
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm text-gray-600">Today:</span>
+                    <span class="font-medium" id="current-date">November 15, 2023</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wellness Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Activity Card -->
+            <div class="tracker-card bg-white rounded-lg p-6">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <div class="flex items-center">
+                            <div class="bg-blue-100 p-2 rounded-lg mr-3">
+                                <i data-feather="activity" class="w-5 h-5 text-blue-600"></i>
+                            </div>
+                            <h3 class="font-bold text-gray-800">Activity</h3>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-1"><span id="steps-today">0</span> steps today</p>
+                    </div>
+                    <div class="relative w-16 h-16">
+                        <svg class="w-full h-full" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="16" fill="none" stroke="#E5E7EB" stroke-width="2"></circle>
+                            <circle class="progress-ring__circle" id="activity-progress" cx="18" cy="18" r="16" fill="none" stroke="#3B82F6" stroke-width="2" stroke-dasharray="100 100" stroke-dashoffset="100"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-sm font-bold text-blue-600" id="activity-percent">0%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="flex justify-between text-xs text-gray-500 mb-1">
+                        <span>Goal: <span id="steps-goal">10,000</span> steps</span>
+                        <span id="weekly-activity">0% of weekly target</span>
+                    </div>
+                    <div class="bg-gray-200 rounded-full h-2">
+                        <div class="bg-blue-500 h-2 rounded-full" id="activity-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sleep Card -->
+            <div class="tracker-card bg-white rounded-lg p-6">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <div class="flex items-center">
+                            <div class="bg-purple-100 p-2 rounded-lg mr-3">
+                                <i data-feather="moon" class="w-5 h-5 text-purple-600"></i>
+                            </div>
+                            <h3 class="font-bold text-gray-800">Sleep</h3>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-1"><span id="sleep-today">0h 0m</span> last night</p>
+                    </div>
+                    <div class="relative w-16 h-16">
+                        <svg class="w-full h-full" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="16" fill="none" stroke="#E5E7EB" stroke-width="2"></circle>
+                            <circle class="progress-ring__circle" id="sleep-progress" cx="18" cy="18" r="16" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-dasharray="100 100" stroke-dashoffset="100"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-sm font-bold text-purple-600" id="sleep-percent">0%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="flex justify-between text-xs text-gray-500 mb-1">
+                        <span>Goal: <span id="sleep-goal">8</span> hours</span>
+                        <span id="weekly-sleep">0% of weekly target</span>
+                    </div>
+                    <div class="bg-gray-200 rounded-full h-2">
+                        <div class="bg-purple-500 h-2 rounded-full" id="sleep-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hydration Card -->
+            <div class="tracker-card bg-white rounded-lg p-6">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <div class="flex items-center">
+                            <div class="bg-cyan-100 p-2 rounded-lg mr-3">
+                                <i data-feather="droplet" class="w-5 h-5 text-cyan-600"></i>
+                            </div>
+                            <h3 class="font-bold text-gray-800">Hydration</h3>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-1"><span id="water-today">0</span> glasses today</p>
+                    </div>
+                    <div class="relative w-16 h-16">
+                        <svg class="w-full h-full" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="16" fill="none" stroke="#E5E7EB" stroke-width="2"></circle>
+                            <circle class="progress-ring__circle" id="hydration-progress" cx="18" cy="18" r="16" fill="none" stroke="#06B6D4" stroke-width="2" stroke-dasharray="100 100" stroke-dashoffset="100"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-sm font-bold text-cyan-600" id="hydration-percent">0%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="flex justify-between text-xs text-gray-500 mb-1">
+                        <span>Goal: <span id="water-goal">8</span> glasses</span>
+                        <span id="water-remaining">Add 8 more</span>
+                    </div>
+                    <div class="bg-gray-200 rounded-full h-2">
+                        <div class="bg-cyan-500 h-2 rounded-full" id="hydration-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mindfulness Card -->
+            <div class="tracker-card bg-white rounded-lg p-6">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <div class="flex items-center">
+                            <div class="bg-green-100 p-2 rounded-lg mr-3">
+                                <i data-feather="wind" class="w-5 h-5 text-green-600"></i>
+                            </div>
+                            <h3 class="font-bold text-gray-800">Mindfulness</h3>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-1"><span id="mindfulness-today">0</span> min today</p>
+                    </div>
+                    <div class="relative w-16 h-16">
+                        <svg class="w-full h-full" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="16" fill="none" stroke="#E5E7EB" stroke-width="2"></circle>
+                            <circle class="progress-ring__circle" id="mindfulness-progress" cx="18" cy="18" r="16" fill="none" stroke="#10B981" stroke-width="2" stroke-dasharray="100 100" stroke-dashoffset="100"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-sm font-bold text-green-600" id="mindfulness-percent">0%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="flex justify-between text-xs text-gray-500 mb-1">
+                        <span>Goal: <span id="mindfulness-goal">15</span> min</span>
+                        <span id="mindfulness-remaining">15 min remaining</span>
+                    </div>
+                    <div class="bg-gray-200 rounded-full h-2">
+                        <div class="bg-green-500 h-2 rounded-full" id="mindfulness-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Tracking Area -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Daily Log -->
+            <div class="lg:col-span-2">
+                <div class="tracker-card bg-white rounded-lg overflow-hidden">
+                    <div class="p-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">Daily Log</h2>
+                        
+                        <!-- Tabs -->
+                        <div class="border-b border-gray-200 mb-4">
+                            <nav class="-mb-px flex space-x-8">
+                                <button id="today-tab" class="tab-button border-b-2 border-indigo-500 text-indigo-600 px-1 py-3 text-sm font-medium" data-tab="today">
+                                    Today
+                                </button>
+                                <button id="history-tab" class="tab-button border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 px-1 py-3 text-sm font-medium" data-tab="history">
+                                    History
+                                </button>
+                                <button id="trends-tab" class="tab-button border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 px-1 py-3 text-sm font-medium" data-tab="trends">
+                                    Trends
+                                </button>
+                            </nav>
+                        </div>
+
+                        <!-- Today Tab Content -->
+                        <div id="today-content" class="tab-content">
+                            <div class="space-y-4">
+                                <!-- Activity Entry -->
+                                <div class="bg-blue-50 rounded-lg p-4">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h3 class="font-medium text-blue-800 flex items-center">
+                                            <i data-feather="activity" class="w-4 h-4 mr-2"></i> Physical Activity
+                                        </h3>
+                                        <button class="text-blue-600 text-sm font-medium" id="sync-device-btn">Sync Device</button>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div>
+                                            <label class="block text-sm text-gray-600 mb-1">Type</label>
+                                            <select id="activity-type" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-200 focus:border-blue-300">
+                                                <option>Walking</option>
+                                                <option>Running</option>
+                                                <option>Cycling</option>
+                                                <option>Swimming</option>
+                                                <option>Yoga</option>
+                                                <option>Strength Training</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm text-gray-600 mb-1">Duration (min)</label>
+                                            <input type="number" id="activity-duration" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-200 focus:border-blue-300" placeholder="30">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm text-gray-600 mb-1">Intensity</label>
+                                            <select id="activity-intensity" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-200 focus:border-blue-300">
+                                                <option>Light</option>
+                                                <option selected>Moderate</option>
+                                                <option>Vigorous</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button id="log-activity-btn" class="mt-3 w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg text-sm font-medium transition duration-300">
+                                        Log Activity
+                                    </button>
+                                </div>
+
+                                <!-- Nutrition Entry -->
+                                <div class="bg-green-50 rounded-lg p-4">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h3 class="font-medium text-green-800 flex items-center">
+                                            <i data-feather="heart" class="w-4 h-4 mr-2"></i> Nutrition
+                                        </h3>
+                                        <button class="text-green-600 text-sm font-medium" id="quick-add-btn">Quick Add</button>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div>
+                                            <label class="block text-sm text-gray-600 mb-1">Meal</label>
+                                            <select id="meal-type" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-green-200 focus:border-green-300">
+                                                <option>Breakfast</option>
+                                                <option>Lunch</option>
+                                                <option selected>Dinner</option>
+                                                <option>Snack</option>
+                                            </select>
+                                        </div>
+                                        <div class="md:col-span-2">
+                                            <label class="block text-sm text-gray-600 mb-1">Description</label>
+                                            <input type="text" id="meal-description" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-green-200 focus:border-green-300" placeholder="Grilled chicken with vegetables...">
+                                        </div>
+                                    </div>
+                                    <div class="mt-3">
+                                        <div class="flex items-center space-x-2">
+                                            <button id="add-photo-btn" class="flex-1 bg-green-100 hover:bg-green-200 text-green-800 py-2 rounded-lg text-sm font-medium transition duration-300">
+                                                <i data-feather="plus" class="w-4 h-4 inline mr-1"></i> Add Photo
+                                            </button>
+                                            <button id="log-meal-btn" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg text-sm font-medium transition duration-300">
+                                                Log Meal
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Mindfulness Entry -->
+                                <div class="bg-purple-50 rounded-lg p-4">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h3 class="font-medium text-purple-800 flex items-center">
+                                            <i data-feather="wind" class="w-4 h-4 mr-2"></i> Mindfulness
+                                        </h3>
+                                        <button class="text-purple-600 text-sm font-medium" id="start-session-btn">Start Session</button>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div>
+                                            <label class="block text-sm text-gray-600 mb-1">Type</label>
+                                            <select id="mindfulness-type" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-200 focus:border-purple-300">
+                                                <option>Meditation</option>
+                                                <option>Breathing</option>
+                                                <option>Journaling</option>
+                                                <option selected>Gratitude</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm text-gray-600 mb-1">Duration (min)</label>
+                                            <input type="number" id="mindfulness-duration" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-200 focus:border-purple-300" placeholder="10">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm text-gray-600 mb-1">Mood After</label>
+                                            <select id="mindfulness-mood" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-200 focus:border-purple-300">
+                                                <option>😊 Happy</option>
+                                                <option selected>😌 Calm</option>
+                                                <option>😃 Energized</option>
+                                                <option>😐 Neutral</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3">
+                                        <label class="block text-sm text-gray-600 mb-1">Notes</label>
+                                        <textarea id="mindfulness-notes" class="w-full border border-gray-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-purple-200 focus:border-purple-300" rows="2" placeholder="How are you feeling today?"></textarea>
+                                    </div>
+                                    <button id="log-mindfulness-btn" class="mt-3 w-full bg-purple-600 hover:bg-purple-700 text-white py-2 rounded-lg text-sm font-medium transition duration-300">
+                                        Log Session
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- History Tab Content -->
+                        <div id="history-content" class="tab-content hidden">
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <h3 class="font-medium text-gray-800 mb-4">Recent Activity History</h3>
+                                <div id="activity-history" class="space-y-3 max-h-96 overflow-y-auto">
+                                    <!-- Activity history will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Trends Tab Content -->
+                        <div id="trends-content" class="tab-content hidden">
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <h3 class="font-medium text-gray-800 mb-4">Weekly Trends</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="bg-white rounded-lg p-4">
+                                        <h4 class="font-medium text-gray-700 mb-2">Activity Trends</h4>
+                                        <div class="h-40">
+                                            <canvas id="mini-activity-chart"></canvas>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white rounded-lg p-4">
+                                        <h4 class="font-medium text-gray-700 mb-2">Sleep Trends</h4>
+                                        <div class="h-40">
+                                            <canvas id="mini-sleep-chart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Habit Tracker -->
+            <div class="lg:col-span-1">
+                <div class="tracker-card bg-white rounded-lg overflow-hidden h-full">
+                    <div class="p-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">Habit Tracker</h2>
+                        <p class="text-sm text-gray-600 mb-6">Build healthy routines by tracking daily habits</p>
+                        
+                        <!-- Weekly Progress -->
+                        <div class="mb-6">
+                            <h3 class="font-medium text-gray-800 mb-3">Weekly Progress</h3>
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-sm font-medium" id="days-completed">0/7 days completed</span>
+                                    <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full" id="current-streak">Current streak: 0 days</span>
+                                </div>
+                                <div class="bg-gray-200 rounded-full h-2">
+                                    <div class="bg-green-500 h-2 rounded-full" id="weekly-progress-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Habits List -->
+                        <div id="habits-list" class="space-y-4">
+                            <!-- Habits will be dynamically populated -->
+                        </div>
+
+                        <!-- Add New Habit Button -->
+                        <button id="add-habit-btn" class="w-full border-2 border-dashed border-gray-300 hover:border-blue-300 rounded-lg p-4 text-center transition duration-300 group mt-4">
+                            <div class="flex flex-col items-center">
+                                <div class="bg-blue-50 group-hover:bg-blue-100 rounded-full p-2 mb-2 transition duration-300">
+                                    <i data-feather="plus" class="w-5 h-5 text-blue-500"></i>
+                                </div>
+                                <span class="text-sm text-blue-600 font-medium">Add New Habit</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Activity Trends -->
+            <div class="tracker-card bg-white rounded-lg overflow-hidden">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-gray-800">Activity Trends</h2>
+                        <select id="activity-period" class="bg-white border border-gray-200 rounded-lg px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200">
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                            <option value="year">This Year</option>
+                        </select>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="activityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sleep Quality -->
+            <div class="tracker-card bg-white rounded-lg overflow-hidden">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-gray-800">Sleep Quality</h2>
+                        <select id="sleep-period" class="bg-white border border-gray-200 rounded-lg px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-purple-200">
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                            <option value="year">This Year</option>
+                        </select>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="sleepChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reminders -->
+        <div class="tracker-card bg-white rounded-lg overflow-hidden mb-8">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold text-gray-800">Wellness Reminders</h2>
+                    <button id="add-reminder-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition duration-300">
+                        <i data-feather="plus" class="w-4 h-4 inline mr-1"></i> Add Reminder
+                    </button>
+                </div>
+                <div id="reminders-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Reminders will be dynamically populated -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Habit Modal -->
+    <div id="add-habit-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 class="text-lg font-bold mb-4">Add New Habit</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Habit Name</label>
+                    <input type="text" id="habit-name" class="w-full border border-gray-300 rounded-md p-2" placeholder="e.g., Morning Meditation">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                    <input type="text" id="habit-description" class="w-full border border-gray-300 rounded-md p-2" placeholder="e.g., 10 minutes daily">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                    <select id="habit-category" class="w-full border border-gray-300 rounded-md p-2">
+                        <option value="health">Health & Fitness</option>
+                        <option value="mindfulness">Mindfulness</option>
+                        <option value="nutrition">Nutrition</option>
+                        <option value="sleep">Sleep</option>
+                        <option value="productivity">Productivity</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end space-x-3">
+                <button id="cancel-habit-btn" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                <button id="save-habit-btn" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Save Habit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Reminder Modal -->
+    <div id="add-reminder-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 class="text-lg font-bold mb-4">Add New Reminder</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Reminder Title</label>
+                    <input type="text" id="reminder-title" class="w-full border border-gray-300 rounded-md p-2" placeholder="e.g., Drink Water">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                    <input type="text" id="reminder-description" class="w-full border border-gray-300 rounded-md p-2" placeholder="e.g., Stay hydrated throughout the day">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Time</label>
+                    <input type="time" id="reminder-time" class="w-full border border-gray-300 rounded-md p-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Repeat</label>
+                    <select id="reminder-repeat" class="w-full border border-gray-300 rounded-md p-2">
+                        <option value="daily">Daily</option>
+                        <option value="weekdays">Weekdays</option>
+                        <option value="weekends">Weekends</option>
+                        <option value="once">Once</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end space-x-3">
+                <button id="cancel-reminder-btn" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                <button id="save-reminder-btn" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Save Reminder</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timer Modal -->
+    <div id="timer-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 class="text-lg font-bold mb-4" id="timer-title">Mindfulness Session</h3>
+            <div class="text-center">
+                <div class="text-4xl font-bold text-indigo-600 mb-4" id="timer-display">10:00</div>
+                <div class="flex justify-center space-x-4">
+                    <button id="start-timer-btn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg">Start</button>
+                    <button id="pause-timer-btn" class="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg">Pause</button>
+                    <button id="stop-timer-btn" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg">Stop</button>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end">
+                <button id="close-timer-btn" class="px-4 py-2 text-gray-600 hover:text-gray-800">Close</button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script>
+    // Wellness API Service Class
+    class WellnessApiService {
+        constructor() {
+            this.API_BASE_URL = 'http://localhost:5000/api/wellness';
+        }
+
+        // ===== ACTIVITIES =====
+        async getAllActivities() {
+            try {
+                const response = await fetch(`${this.API_BASE_URL}/activities`);
+                if (!response.ok) throw new Error('Failed to fetch activities');
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching activities:', error);
+                return [];
+            }
+        }
+
+        async createActivity(activityData) {
+            try {
+                const response = await fetch(`${this.API_BASE_URL}/activities`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(activityData)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || 'Failed to create activity');
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('Error creating activity:', error);
+                throw error;
+            }
+        }
+
+        // ===== HABITS =====
+        async getAllHabits() {
+            try {
+                const response = await fetch(`${this.API_BASE_URL}/habits`);
+                if (!response.ok) throw new Error('Failed to fetch habits');
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching habits:', error);
+                return [];
+            }
+        }
+
+        async createHabit(habitData) {
+            try {
+                const response = await fetch(`${this.API_BASE_URL}/habits`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(habitData)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || 'Failed to create habit');
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('Error creating habit:', error);
+                throw error;
+            }
+        }
+
+        async updateHabit(id, habitData) {
+            try {
+                const response = await fetch(`${this.API_BASE_URL}/habits/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(habitData)
+                });
+
+                if (!response.ok) throw new Error('Failed to update habit');
+                return await response.json();
+            } catch (error) {
+                console.error('Error updating habit:', error);
+                throw error;
+            }
+        }
+
+        // ===== REMINDERS =====
+        async getAllReminders() {
+            try {
+                const response = await fetch(`${this.API_BASE_URL}/reminders`);
+                if (!response.ok) throw new Error('Failed to fetch reminders');
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching reminders:', error);
+                return [];
+            }
+        }
+
+        async createReminder(reminderData) {
+            try {
+                const response = await fetch(`${this.API_BASE_URL}/reminders`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(reminderData)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || 'Failed to create reminder');
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('Error creating reminder:', error);
+                throw error;
+            }
+        }
+
+        async toggleReminder(id) {
+            try {
+                const response = await fetch(`${this.API_BASE_URL}/reminders/${id}/toggle`, {
+                    method: 'PUT'
+                });
+
+                if (!response.ok) throw new Error('Failed to toggle reminder');
+                return await response.json();
+            } catch (error) {
+                console.error('Error toggling reminder:', error);
+                throw error;
+            }
+        }
+
+        // ===== WELLNESS STATS =====
+        async getWellnessStats() {
+            try {
+                const response = await fetch(`${this.API_BASE_URL}/stats`);
+                if (!response.ok) throw new Error('Failed to fetch wellness stats');
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching wellness stats:', error);
+                return null;
+            }
+        }
+
+        async updateWellnessStats(statsData) {
+            try {
+                const response = await fetch(`${this.API_BASE_URL}/stats`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(statsData)
+                });
+
+                if (!response.ok) throw new Error('Failed to update wellness stats');
+                return await response.json();
+            } catch (error) {
+                console.error('Error updating wellness stats:', error);
+                throw error;
+            }
+        }
+
+        // Health check
+        async healthCheck() {
+            try {
+                const response = await fetch(`${this.API_BASE_URL}/health`);
+                return response.ok;
+            } catch (error) {
+                console.error('Wellness API health check failed:', error);
+                return false;
+            }
+        }
+    }
+
+    // Initialize the API service
+    const wellnessApiService = new WellnessApiService();
+
+    // Initialize feather icons
+    feather.replace();
+
+    // Application State
+    const state = {
+        currentDate: new Date(),
+        wellnessData: {
+            activity: {
+                steps: 0,
+                goal: 10000,
+                weeklyProgress: 0,
+                weeklyData: [0, 0, 0, 0, 0, 0, 0]
+            },
+            sleep: {
+                hours: 0,
+                goal: 8,
+                weeklyProgress: 0,
+                weeklyData: [0, 0, 0, 0, 0, 0, 0]
+            },
+            hydration: {
+                glasses: 0,
+                goal: 8,
+                remaining: 8,
+                weeklyData: [0, 0, 0, 0, 0, 0, 0]
+            },
+            mindfulness: {
+                minutes: 0,
+                goal: 15,
+                remaining: 15,
+                weeklyData: [0, 0, 0, 0, 0, 0, 0]
+            }
+        },
+        habits: [],
+        reminders: [],
+        activityHistory: [],
+        timer: {
+            running: false,
+            timeLeft: 600, // 10 minutes in seconds
+            interval: null
+        },
+        charts: {
+            activity: null,
+            sleep: null,
+            miniActivity: null,
+            miniSleep: null
+        }
+    };
+
+    // Initialize the application
+    document.addEventListener('DOMContentLoaded', async function() {
+        // Set current date
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date').textContent = state.currentDate.toLocaleDateString('en-US', options);
+
+        // Load data from MongoDB
+        await loadWellnessDataFromAPI();
+
+        // Initialize UI
+        updateWellnessOverview();
+        renderHabits();
+        renderReminders();
+        initializeCharts();
+        attachEventListeners();
+
+        // Update progress rings
+        updateProgressRings();
+
+        // Initialize with some sample history
+        renderActivityHistory();
+    });
+
+    // Load data from MongoDB API
+    async function loadWellnessDataFromAPI() {
+        try {
+            // Load wellness stats
+            const stats = await wellnessApiService.getWellnessStats();
+            if (stats) {
+                state.wellnessData = stats;
+            }
+
+            // Load habits
+            const habits = await wellnessApiService.getAllHabits();
+            if (habits && habits.length > 0) {
+                state.habits = habits.map(habit => ({
+                    id: habit._id,
+                    name: habit.name,
+                    description: habit.description,
+                    category: habit.category,
+                    streak: habit.streak,
+                    weeklyProgress: habit.weeklyProgress
+                }));
+            } else {
+                // Create default habits if none exist
+                await createDefaultHabits();
+            }
+
+            // Load reminders
+            const reminders = await wellnessApiService.getAllReminders();
+            if (reminders && reminders.length > 0) {
+                state.reminders = reminders.map(reminder => ({
+                    id: reminder._id,
+                    title: reminder.title,
+                    description: reminder.description,
+                    time: reminder.time,
+                    repeat: reminder.repeat,
+                    active: reminder.active
+                }));
+            } else {
+                // Create default reminders if none exist
+                await createDefaultReminders();
+            }
+
+            // Load activity history
+            const activities = await wellnessApiService.getAllActivities();
+            if (activities && activities.length > 0) {
+                state.activityHistory = activities.map(activity => ({
+                    type: activity.type,
+                    description: activity.description,
+                    time: new Date(activity.createdAt).toLocaleTimeString()
+                }));
+            }
+
+        } catch (error) {
+            console.error('Failed to load wellness data from API:', error);
+            // Initialize with default data if API fails
+            initializeDefaultData();
+        }
+    }
+
+    async function createDefaultHabits() {
+        const defaultHabits = [
+            {
+                name: "Hydration",
+                description: "Drink 8 glasses of water daily",
+                category: "health",
+                streak: 0,
+                weeklyProgress: [false, false, false, false, false, false, false]
+            },
+            {
+                name: "Workout",
+                description: "30+ minutes of exercise",
+                category: "health",
+                streak: 0,
+                weeklyProgress: [false, false, false, false, false, false, false]
+            },
+            {
+                name: "Meditation",
+                description: "10+ minutes daily",
+                category: "mindfulness",
+                streak: 0,
+                weeklyProgress: [false, false, false, false, false, false, false]
+            }
+        ];
+
+        for (const habitData of defaultHabits) {
+            try {
+                await wellnessApiService.createHabit(habitData);
+            } catch (error) {
+                console.error('Error creating default habit:', error);
+            }
+        }
+
+        // Reload habits
+        const habits = await wellnessApiService.getAllHabits();
+        state.habits = habits.map(habit => ({
+            id: habit._id,
+            name: habit.name,
+            description: habit.description,
+            category: habit.category,
+            streak: habit.streak,
+            weeklyProgress: habit.weeklyProgress
+        }));
+    }
+
+    async function createDefaultReminders() {
+        const defaultReminders = [
+            {
+                title: "Hydration Reminder",
+                description: "Drink water every 2 hours",
+                time: "15:30",
+                repeat: "daily",
+                active: true
+            },
+            {
+                title: "Movement Break",
+                description: "Stretch every 1 hour",
+                time: "14:45",
+                repeat: "daily",
+                active: true
+            },
+            {
+                title: "Mindfulness Time",
+                description: "Daily meditation at 8:00 PM",
+                time: "20:00",
+                repeat: "daily",
+                active: true
+            }
+        ];
+
+        for (const reminderData of defaultReminders) {
+            try {
+                await wellnessApiService.createReminder(reminderData);
+            } catch (error) {
+                console.error('Error creating default reminder:', error);
+            }
+        }
+
+        // Reload reminders
+        const reminders = await wellnessApiService.getAllReminders();
+        state.reminders = reminders.map(reminder => ({
+            id: reminder._id,
+            title: reminder.title,
+            description: reminder.description,
+            time: reminder.time,
+            repeat: reminder.repeat,
+            active: reminder.active
+        }));
+    }
+
+    function initializeDefaultData() {
+        // Initialize with default data if API fails
+        state.habits = [
+            {
+                id: 1,
+                name: "Hydration",
+                description: "Drink 8 glasses of water daily",
+                category: "health",
+                streak: 0,
+                weeklyProgress: [false, false, false, false, false, false, false]
+            },
+            {
+                id: 2,
+                name: "Workout",
+                description: "30+ minutes of exercise",
+                category: "health",
+                streak: 0,
+                weeklyProgress: [false, false, false, false, false, false, false]
+            },
+            {
+                id: 3,
+                name: "Meditation",
+                description: "10+ minutes daily",
+                category: "mindfulness",
+                streak: 0,
+                weeklyProgress: [false, false, false, false, false, false, false]
+            }
+        ];
+
+        state.reminders = [
+            {
+                id: 1,
+                title: "Hydration Reminder",
+                description: "Drink water every 2 hours",
+                time: "15:30",
+                repeat: "daily",
+                active: true
+            },
+            {
+                id: 2,
+                title: "Movement Break",
+                description: "Stretch every 1 hour",
+                time: "14:45",
+                repeat: "daily",
+                active: true
+            },
+            {
+                id: 3,
+                title: "Mindfulness Time",
+                description: "Daily meditation at 8:00 PM",
+                time: "20:00",
+                repeat: "daily",
+                active: true
+            }
+        ];
+    }
+
+    // Update Wellness Overview
+    function updateWellnessOverview() {
+        // Activity
+        const activityPercent = Math.min(100, (state.wellnessData.activity.steps / state.wellnessData.activity.goal) * 100);
+        document.getElementById('steps-today').textContent = state.wellnessData.activity.steps.toLocaleString();
+        document.getElementById('steps-goal').textContent = state.wellnessData.activity.goal.toLocaleString();
+        document.getElementById('weekly-activity').textContent = `${Math.round(state.wellnessData.activity.weeklyProgress)}% of weekly target`;
+        document.getElementById('activity-bar').style.width = `${state.wellnessData.activity.weeklyProgress}%`;
+        document.getElementById('activity-percent').textContent = `${Math.round(activityPercent)}%`;
+        
+        // Sleep
+        const sleepPercent = Math.min(100, (state.wellnessData.sleep.hours / state.wellnessData.sleep.goal) * 100);
+        document.getElementById('sleep-today').textContent = `${Math.floor(state.wellnessData.sleep.hours)}h ${Math.round((state.wellnessData.sleep.hours % 1) * 60)}m`;
+        document.getElementById('sleep-goal').textContent = state.wellnessData.sleep.goal;
+        document.getElementById('weekly-sleep').textContent = `${Math.round(state.wellnessData.sleep.weeklyProgress)}% of weekly target`;
+        document.getElementById('sleep-bar').style.width = `${state.wellnessData.sleep.weeklyProgress}%`;
+        document.getElementById('sleep-percent').textContent = `${Math.round(sleepPercent)}%`;
+        
+        // Hydration
+        const hydrationPercent = Math.min(100, (state.wellnessData.hydration.glasses / state.wellnessData.hydration.goal) * 100);
+        document.getElementById('water-today').textContent = state.wellnessData.hydration.glasses;
+        document.getElementById('water-goal').textContent = state.wellnessData.hydration.goal;
+        document.getElementById('water-remaining').textContent = `Add ${state.wellnessData.hydration.remaining} more`;
+        document.getElementById('hydration-bar').style.width = `${hydrationPercent}%`;
+        document.getElementById('hydration-percent').textContent = `${Math.round(hydrationPercent)}%`;
+        
+        // Mindfulness
+        const mindfulnessPercent = Math.min(100, (state.wellnessData.mindfulness.minutes / state.wellnessData.mindfulness.goal) * 100);
+        document.getElementById('mindfulness-today').textContent = state.wellnessData.mindfulness.minutes;
+        document.getElementById('mindfulness-goal').textContent = state.wellnessData.mindfulness.goal;
+        document.getElementById('mindfulness-remaining').textContent = `${state.wellnessData.mindfulness.remaining} min remaining`;
+        document.getElementById('mindfulness-bar').style.width = `${mindfulnessPercent}%`;
+        document.getElementById('mindfulness-percent').textContent = `${Math.round(mindfulnessPercent)}%`;
+        
+        updateProgressRings();
+    }
+
+    // Update Progress Rings
+    function updateProgressRings() {
+        const activityPercent = Math.min(100, (state.wellnessData.activity.steps / state.wellnessData.activity.goal) * 100);
+        const sleepPercent = Math.min(100, (state.wellnessData.sleep.hours / state.wellnessData.sleep.goal) * 100);
+        const hydrationPercent = Math.min(100, (state.wellnessData.hydration.glasses / state.wellnessData.hydration.goal) * 100);
+        const mindfulnessPercent = Math.min(100, (state.wellnessData.mindfulness.minutes / state.wellnessData.mindfulness.goal) * 100);
+        
+        updateRingProgress('activity-progress', activityPercent);
+        updateRingProgress('sleep-progress', sleepPercent);
+        updateRingProgress('hydration-progress', hydrationPercent);
+        updateRingProgress('mindfulness-progress', mindfulnessPercent);
+    }
+
+    function updateRingProgress(elementId, percent) {
+        const ring = document.getElementById(elementId);
+        const radius = ring.r.baseVal.value;
+        const circumference = radius * 2 * Math.PI;
+        
+        ring.style.strokeDasharray = `${circumference} ${circumference}`;
+        ring.style.strokeDashoffset = circumference - (percent / 100) * circumference;
+    }
+
+    // Render Habits
+    function renderHabits() {
+        const habitsList = document.getElementById('habits-list');
+        habitsList.innerHTML = '';
+        
+        // Calculate weekly progress
+        const totalDays = state.habits.reduce((sum, habit) => sum + habit.weeklyProgress.length, 0);
+        const completedDays = state.habits.reduce((sum, habit) => 
+            sum + habit.weeklyProgress.filter(day => day).length, 0);
+        const progressPercent = Math.round((completedDays / totalDays) * 100);
+        
+        // Update weekly progress
+        document.getElementById('days-completed').textContent = `${completedDays}/${totalDays} days completed`;
+        document.getElementById('weekly-progress-bar').style.width = `${progressPercent}%`;
+        
+        // Get current day index (0 = Sunday, 1 = Monday, etc.)
+        const todayIndex = state.currentDate.getDay();
+        
+        state.habits.forEach(habit => {
+            const habitElement = document.createElement('div');
+            const colorClass = getHabitColorClass(habit.category);
+            
+            habitElement.className = `${colorClass.bg} rounded-lg p-4`;
+            habitElement.innerHTML = `
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-medium ${colorClass.text} flex items-center">
+                        <i data-feather="${getHabitIcon(habit.category)}" class="w-4 h-4 mr-2"></i> ${habit.name}
+                    </h3>
+                    <span class="text-xs ${colorClass.badge} px-2 py-1 rounded-full">
+                        ${habit.streak > 1 ? `${habit.streak} days streak` : 'New habit'}
+                    </span>
+                </div>
+                <p class="text-xs text-gray-600 mb-3">${habit.description}</p>
+                <div class="flex justify-between">
+                    ${habit.weeklyProgress.map((completed, index) => {
+                        const dayNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+                        const isToday = index === todayIndex;
+                        const dayClass = completed ? 'completed' : 'incomplete';
+                        const todayClass = isToday ? 'today' : '';
+                        return `<div class="habit-day ${dayClass} ${todayClass} rounded flex items-center justify-center text-xs" data-habit="${habit.id}" data-day="${index}">${dayNames[index]}</div>`;
+                    }).join('')}
+                </div>
+            `;
+            habitsList.appendChild(habitElement);
+        });
+        
+        feather.replace();
+    }
+
+    // Render Reminders
+    function renderReminders() {
+        const remindersList = document.getElementById('reminders-list');
+        remindersList.innerHTML = '';
+        
+        state.reminders.forEach(reminder => {
+            const colorClass = getReminderColorClass(reminder.title);
+            const reminderElement = document.createElement('div');
+            reminderElement.className = `${colorClass.bg} rounded-lg p-4 flex items-start space-x-3`;
+            reminderElement.innerHTML = `
+                <div class="${colorClass.icon} p-3 rounded-lg">
+                    <i data-feather="${getReminderIcon(reminder.title)}" class="w-5 h-5 ${colorClass.iconText}"></i>
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-medium text-gray-800">${reminder.title}</h3>
+                    <p class="text-sm text-gray-600">${reminder.description}</p>
+                    <div class="mt-2 flex items-center">
+                        <span class="text-xs bg-white ${colorClass.status} px-2 py-1 rounded-full border ${colorClass.border}">Active</span>
+                        <span class="text-xs text-gray-500 ml-2">Next: ${reminder.time}</span>
+                    </div>
+                </div>
+                <button class="text-gray-400 hover:text-gray-600 toggle-reminder" data-id="${reminder.id}">
+                    <i data-feather="${reminder.active ? 'bell' : 'bell-off'}" class="w-4 h-4"></i>
+                </button>
+            `;
+            remindersList.appendChild(reminderElement);
+        });
+        
+        feather.replace();
+    }
+
+    // Render Activity History
+    function renderActivityHistory() {
+        const historyContainer = document.getElementById('activity-history');
+        historyContainer.innerHTML = '';
+        
+        state.activityHistory.forEach(entry => {
+            const colorClass = getActivityColorClass(entry.type);
+            const entryElement = document.createElement('div');
+            entryElement.className = 'flex items-start space-x-3 p-3 bg-white rounded-lg';
+            entryElement.innerHTML = `
+                <div class="${colorClass.bg} p-2 rounded-lg">
+                    <i data-feather="${getActivityIcon(entry.type)}" class="w-4 h-4 ${colorClass.text}"></i>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-medium text-gray-800">${entry.description}</p>
+                    <span class="text-xs text-gray-500">${entry.time}</span>
+                </div>
+            `;
+            historyContainer.appendChild(entryElement);
+        });
+    }
+
+    // Initialize Charts
+    function initializeCharts() {
+        // Main Activity Chart
+        const activityCtx = document.getElementById('activityChart').getContext('2d');
+        state.charts.activity = new Chart(activityCtx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [
+                    {
+                        label: 'Steps',
+                        data: state.wellnessData.activity.weeklyData,
+                        borderColor: '#3B82F6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Active Minutes',
+                        data: state.wellnessData.activity.weeklyData.map(steps => Math.floor(steps / 200)),
+                        borderColor: '#10B981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.05)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                interaction: {
+                    mode: 'nearest',
+                    axis: 'x',
+                    intersect: false
+                }
+            }
+        });
+
+        // Main Sleep Chart
+        const sleepCtx = document.getElementById('sleepChart').getContext('2d');
+        state.charts.sleep = new Chart(sleepCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [
+                    {
+                        label: 'Hours',
+                        data: state.wellnessData.sleep.weeklyData,
+                        backgroundColor: '#8B5CF6',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Quality',
+                        data: state.wellnessData.sleep.weeklyData.map(hours => Math.min(100, hours * 12.5)),
+                        backgroundColor: '#A78BFA',
+                        borderRadius: 4,
+                        hidden: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 10
+                    }
+                },
+                interaction: {
+                    mode: 'nearest',
+                    axis: 'x',
+                    intersect: false
+                }
+            }
+        });
+
+        // Mini Activity Chart
+        const miniActivityCtx = document.getElementById('mini-activity-chart').getContext('2d');
+        state.charts.miniActivity = new Chart(miniActivityCtx, {
+            type: 'line',
+            data: {
+                labels: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+                datasets: [{
+                    label: 'Steps',
+                    data: state.wellnessData.activity.weeklyData,
+                    borderColor: '#3B82F6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        display: false
+                    },
+                    x: {
+                        display: true
+                    }
+                }
+            }
+        });
+
+        // Mini Sleep Chart
+        const miniSleepCtx = document.getElementById('mini-sleep-chart').getContext('2d');
+        state.charts.miniSleep = new Chart(miniSleepCtx, {
+            type: 'bar',
+            data: {
+                labels: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+                datasets: [{
+                    label: 'Hours',
+                    data: state.wellnessData.sleep.weeklyData,
+                    backgroundColor: '#8B5CF6',
+                    borderRadius: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        display: false
+                    },
+                    x: {
+                        display: true
+                    }
+                }
+            }
+        });
+    }
+
+    // Update Charts with new data
+    function updateCharts() {
+        if (state.charts.activity) {
+            state.charts.activity.data.datasets[0].data = state.wellnessData.activity.weeklyData;
+            state.charts.activity.data.datasets[1].data = state.wellnessData.activity.weeklyData.map(steps => Math.floor(steps / 200));
+            state.charts.activity.update();
+        }
+        
+        if (state.charts.sleep) {
+            state.charts.sleep.data.datasets[0].data = state.wellnessData.sleep.weeklyData;
+            state.charts.sleep.data.datasets[1].data = state.wellnessData.sleep.weeklyData.map(hours => Math.min(100, hours * 12.5));
+            state.charts.sleep.update();
+        }
+        
+        if (state.charts.miniActivity) {
+            state.charts.miniActivity.data.datasets[0].data = state.wellnessData.activity.weeklyData;
+            state.charts.miniActivity.update();
+        }
+        
+        if (state.charts.miniSleep) {
+            state.charts.miniSleep.data.datasets[0].data = state.wellnessData.sleep.weeklyData;
+            state.charts.miniSleep.update();
+        }
+    }
+
+    // Helper Functions
+    function getHabitColorClass(category) {
+        switch(category) {
+            case 'health': return { bg: 'bg-cyan-50', text: 'text-cyan-800', badge: 'bg-cyan-100 text-cyan-800' };
+            case 'mindfulness': return { bg: 'bg-purple-50', text: 'text-purple-800', badge: 'bg-purple-100 text-purple-800' };
+            case 'nutrition': return { bg: 'bg-green-50', text: 'text-green-800', badge: 'bg-green-100 text-green-800' };
+            case 'sleep': return { bg: 'bg-blue-50', text: 'text-blue-800', badge: 'bg-blue-100 text-blue-800' };
+            default: return { bg: 'bg-gray-50', text: 'text-gray-800', badge: 'bg-gray-100 text-gray-800' };
+        }
+    }
+
+    function getHabitIcon(category) {
+        switch(category) {
+            case 'health': return 'activity';
+            case 'mindfulness': return 'wind';
+            case 'nutrition': return 'heart';
+            case 'sleep': return 'moon';
+            default: return 'check-circle';
+        }
+    }
+
+    function getReminderColorClass(title) {
+        if (title.includes('Hydration')) {
+            return { bg: 'bg-blue-50', icon: 'bg-blue-100', iconText: 'text-blue-600', status: 'text-blue-600', border: 'border-blue-200' };
+        } else if (title.includes('Movement')) {
+            return { bg: 'bg-green-50', icon: 'bg-green-100', iconText: 'text-green-600', status: 'text-green-600', border: 'border-green-200' };
+        } else {
+            return { bg: 'bg-purple-50', icon: 'bg-purple-100', iconText: 'text-purple-600', status: 'text-purple-600', border: 'border-purple-200' };
+        }
+    }
+
+    function getReminderIcon(title) {
+        if (title.includes('Hydration')) return 'droplet';
+        if (title.includes('Movement')) return 'activity';
+        return 'wind';
+    }
+
+    function getActivityColorClass(type) {
+        switch(type) {
+            case 'activity': return { bg: 'bg-blue-100', text: 'text-blue-600' };
+            case 'nutrition': return { bg: 'bg-green-100', text: 'text-green-600' };
+            case 'mindfulness': return { bg: 'bg-purple-100', text: 'text-purple-600' };
+            default: return { bg: 'bg-gray-100', text: 'text-gray-600' };
+        }
+    }
+
+    function getActivityIcon(type) {
+        switch(type) {
+            case 'activity': return 'activity';
+            case 'nutrition': return 'heart';
+            case 'mindfulness': return 'wind';
+            default: return 'check-circle';
+        }
+    }
+
+    // Timer Functions
+    function startTimer() {
+        if (!state.timer.running) {
+            state.timer.running = true;
+            state.timer.interval = setInterval(() => {
+                state.timer.timeLeft--;
+                updateTimerDisplay();
+                
+                if (state.timer.timeLeft <= 0) {
+                    clearInterval(state.timer.interval);
+                    state.timer.running = false;
+                    showToast('Session completed!');
+                }
+            }, 1000);
+        }
+    }
+
+    function pauseTimer() {
+        if (state.timer.running) {
+            clearInterval(state.timer.interval);
+            state.timer.running = false;
+        }
+    }
+
+    function stopTimer() {
+        clearInterval(state.timer.interval);
+        state.timer.running = false;
+        state.timer.timeLeft = 600; // Reset to 10 minutes
+        updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+        const minutes = Math.floor(state.timer.timeLeft / 60);
+        const seconds = state.timer.timeLeft % 60;
+        document.getElementById('timer-display').textContent = 
+            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    // Show Toast Notification
+    function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'fixed top-4 right-4 bg-indigo-600 text-white px-4 py-2 rounded-lg shadow-lg z-50 fade-in';
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.remove();
+        }, 3000);
+    }
+
+    // Tab Switching
+    function switchTab(tabName) {
+        // Hide all tab contents
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.add('hidden');
+        });
+        
+        // Remove active class from all tabs
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.classList.remove('border-indigo-500', 'text-indigo-600');
+            button.classList.add('border-transparent', 'text-gray-500');
+        });
+        
+        // Show selected tab content
+        document.getElementById(`${tabName}-content`).classList.remove('hidden');
+        
+        // Add active class to selected tab
+        document.getElementById(`${tabName}-tab`).classList.add('border-indigo-500', 'text-indigo-600');
+        document.getElementById(`${tabName}-tab`).classList.remove('border-transparent', 'text-gray-500');
+    }
+
+    // Calculate weekly progress
+    function calculateWeeklyProgress() {
+        const todayIndex = new Date().getDay();
+        
+        // Activity weekly progress
+        const activityWeeklyTotal = state.wellnessData.activity.weeklyData.reduce((sum, val) => sum + val, 0);
+        const activityWeeklyGoal = state.wellnessData.activity.goal * 7;
+        state.wellnessData.activity.weeklyProgress = Math.min(100, (activityWeeklyTotal / activityWeeklyGoal) * 100);
+        
+        // Sleep weekly progress
+        const sleepWeeklyTotal = state.wellnessData.sleep.weeklyData.reduce((sum, val) => sum + val, 0);
+        const sleepWeeklyGoal = state.wellnessData.sleep.goal * 7;
+        state.wellnessData.sleep.weeklyProgress = Math.min(100, (sleepWeeklyTotal / sleepWeeklyGoal) * 100);
+    }
+
+    // Event Listeners
+    function attachEventListeners() {
+        // Tab switching
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', function() {
+                switchTab(this.dataset.tab);
+            });
+        });
+
+        // Log Activity - UPDATED FOR MONGODB
+        document.getElementById('log-activity-btn').addEventListener('click', async function() {
+            const type = document.getElementById('activity-type').value;
+            const duration = document.getElementById('activity-duration').value;
+            const intensity = document.getElementById('activity-intensity').value;
+            
+            if (duration) {
+                // Calculate steps based on activity type and duration
+                let stepsPerMinute = 100;
+                if (type === 'Running') stepsPerMinute = 150;
+                if (type === 'Cycling') stepsPerMinute = 80;
+                if (type === 'Swimming') stepsPerMinute = 60;
+                if (type === 'Yoga') stepsPerMinute = 50;
+                if (type === 'Strength Training') stepsPerMinute = 70;
+                
+                const stepsToAdd = parseInt(duration) * stepsPerMinute;
+                
+                try {
+                    // Save activity to MongoDB
+                    const activityData = {
+                        type: "activity",
+                        subtype: type,
+                        duration: parseInt(duration),
+                        description: `${duration} min ${type.toLowerCase()} (${intensity}) - ${stepsToAdd} steps`,
+                        intensity: intensity
+                    };
+                    
+                    await wellnessApiService.createActivity(activityData);
+                    
+                    // Update wellness data
+                    state.wellnessData.activity.steps += stepsToAdd;
+                    
+                    // Update weekly data for current day
+                    const todayIndex = new Date().getDay();
+                    state.wellnessData.activity.weeklyData[todayIndex] += stepsToAdd;
+                    
+                    // Calculate weekly progress
+                    calculateWeeklyProgress();
+                    
+                    // Save updated stats to MongoDB
+                    await wellnessApiService.updateWellnessStats(state.wellnessData);
+                    
+                    // Add to history
+                    state.activityHistory.unshift({
+                        type: "activity",
+                        description: `${duration} min ${type.toLowerCase()} (${intensity}) - ${stepsToAdd} steps`,
+                        time: "Just now"
+                    });
+                    
+                    // Update UI
+                    updateWellnessOverview();
+                    updateCharts();
+                    renderActivityHistory();
+                    showToast('Activity logged successfully!');
+                    
+                    // Reset form
+                    document.getElementById('activity-duration').value = '';
+                    
+                } catch (error) {
+                    console.error('Error saving activity:', error);
+                    showToast('Failed to save activity. Please try again.');
+                }
+            }
+        });
+
+        // Log Meal - UPDATED FOR MONGODB
+        document.getElementById('log-meal-btn').addEventListener('click', async function() {
+            const mealType = document.getElementById('meal-type').value;
+            const description = document.getElementById('meal-description').value;
+            
+            if (description) {
+                try {
+                    // Save nutrition activity to MongoDB
+                    const activityData = {
+                        type: "nutrition",
+                        subtype: mealType,
+                        description: `${mealType}: ${description}`
+                    };
+                    
+                    await wellnessApiService.createActivity(activityData);
+                    
+                    // Add water for hydration (assuming meal includes hydration)
+                    state.wellnessData.hydration.glasses += 1;
+                    state.wellnessData.hydration.remaining = Math.max(0, state.wellnessData.hydration.goal - state.wellnessData.hydration.glasses);
+                    
+                    // Update weekly data for current day
+                    const todayIndex = new Date().getDay();
+                    state.wellnessData.hydration.weeklyData[todayIndex] += 1;
+                    
+                    // Save updated stats to MongoDB
+                    await wellnessApiService.updateWellnessStats(state.wellnessData);
+                    
+                    // Add to history
+                    state.activityHistory.unshift({
+                        type: "nutrition",
+                        description: `${mealType}: ${description}`,
+                        time: "Just now"
+                    });
+                    
+                    // Update UI
+                    updateWellnessOverview();
+                    renderActivityHistory();
+                    showToast('Meal logged successfully!');
+                    
+                    // Reset form
+                    document.getElementById('meal-description').value = '';
+                    
+                } catch (error) {
+                    console.error('Error saving meal:', error);
+                    showToast('Failed to save meal. Please try again.');
+                }
+            }
+        });
+
+        // Log Mindfulness - UPDATED FOR MONGODB
+        document.getElementById('log-mindfulness-btn').addEventListener('click', async function() {
+            const type = document.getElementById('mindfulness-type').value;
+            const duration = document.getElementById('mindfulness-duration').value;
+            const mood = document.getElementById('mindfulness-mood').value;
+            const notes = document.getElementById('mindfulness-notes').value;
+            
+            if (duration) {
+                try {
+                    // Save mindfulness activity to MongoDB
+                    const activityData = {
+                        type: "mindfulness",
+                        subtype: type,
+                        duration: parseInt(duration),
+                        description: `${duration} min ${type.toLowerCase()} - ${mood}`,
+                        mood: mood,
+                        notes: notes
+                    };
+                    
+                    await wellnessApiService.createActivity(activityData);
+                    
+                    // Update wellness data
+                    state.wellnessData.mindfulness.minutes += parseInt(duration);
+                    state.wellnessData.mindfulness.remaining = Math.max(0, state.wellnessData.mindfulness.goal - state.wellnessData.mindfulness.minutes);
+                    
+                    // Update weekly data for current day
+                    const todayIndex = new Date().getDay();
+                    state.wellnessData.mindfulness.weeklyData[todayIndex] += parseInt(duration);
+                    
+                    // Save updated stats to MongoDB
+                    await wellnessApiService.updateWellnessStats(state.wellnessData);
+                    
+                    // Add to history
+                    state.activityHistory.unshift({
+                        type: "mindfulness",
+                        description: `${duration} min ${type.toLowerCase()} - ${mood}`,
+                        time: "Just now"
+                    });
+                    
+                    // Update UI
+                    updateWellnessOverview();
+                    renderActivityHistory();
+                    showToast('Mindfulness session logged successfully!');
+                    
+                    // Reset form
+                    document.getElementById('mindfulness-duration').value = '';
+                    document.getElementById('mindfulness-notes').value = '';
+                    
+                } catch (error) {
+                    console.error('Error saving mindfulness session:', error);
+                    showToast('Failed to save session. Please try again.');
+                }
+            }
+        });
+
+        // Start Session Button
+        document.getElementById('start-session-btn').addEventListener('click', function() {
+            document.getElementById('timer-modal').classList.remove('hidden');
+            document.getElementById('timer-title').textContent = 'Mindfulness Session';
+        });
+
+        // Timer Controls
+        document.getElementById('start-timer-btn').addEventListener('click', startTimer);
+        document.getElementById('pause-timer-btn').addEventListener('click', pauseTimer);
+        document.getElementById('stop-timer-btn').addEventListener('click', stopTimer);
+        document.getElementById('close-timer-btn').addEventListener('click', function() {
+            document.getElementById('timer-modal').classList.add('hidden');
+            stopTimer();
+        });
+
+        // Sync Device Button
+        document.getElementById('sync-device-btn').addEventListener('click', function() {
+            // Simulate syncing with a device
+            showToast('Syncing with fitness tracker...');
+            setTimeout(() => {
+                const randomSteps = Math.floor(Math.random() * 5000) + 3000;
+                state.wellnessData.activity.steps += randomSteps;
+                
+                // Update weekly data for current day
+                const todayIndex = new Date().getDay();
+                state.wellnessData.activity.weeklyData[todayIndex] += randomSteps;
+                
+                calculateWeeklyProgress();
+                updateWellnessOverview();
+                updateCharts();
+                showToast('Device synced successfully!');
+            }, 2000);
+        });
+
+        // Quick Add Button
+        document.getElementById('quick-add-btn').addEventListener('click', function() {
+            const quickMeals = [
+                "Greek yogurt with berries",
+                "Protein smoothie",
+                "Mixed nuts and fruits",
+                "Vegetable salad with chicken"
+            ];
+            const randomMeal = quickMeals[Math.floor(Math.random() * quickMeals.length)];
+            document.getElementById('meal-description').value = randomMeal;
+            showToast('Quick meal suggestion added!');
+        });
+
+        // Add Photo Button
+        document.getElementById('add-photo-btn').addEventListener('click', function() {
+            showToast('Photo upload functionality would be implemented here');
+        });
+
+        // Add Habit Button
+        document.getElementById('add-habit-btn').addEventListener('click', function() {
+            document.getElementById('add-habit-modal').classList.remove('hidden');
+        });
+
+        // Save Habit - UPDATED FOR MONGODB
+        document.getElementById('save-habit-btn').addEventListener('click', async function() {
+            const name = document.getElementById('habit-name').value;
+            const description = document.getElementById('habit-description').value;
+            const category = document.getElementById('habit-category').value;
+            
+            if (name && description) {
+                try {
+                    const habitData = {
+                        name,
+                        description,
+                        category,
+                        streak: 0,
+                        weeklyProgress: [false, false, false, false, false, false, false]
+                    };
+                    
+                    const savedHabit = await wellnessApiService.createHabit(habitData);
+                    
+                    // Add new habit to state
+                    state.habits.push({
+                        id: savedHabit._id,
+                        name: savedHabit.name,
+                        description: savedHabit.description,
+                        category: savedHabit.category,
+                        streak: savedHabit.streak,
+                        weeklyProgress: savedHabit.weeklyProgress
+                    });
+                    
+                    // Update UI
+                    renderHabits();
+                    document.getElementById('add-habit-modal').classList.add('hidden');
+                    
+                    // Reset form
+                    document.getElementById('habit-name').value = '';
+                    document.getElementById('habit-description').value = '';
+                    
+                    showToast('New habit added successfully!');
+                    
+                } catch (error) {
+                    console.error('Error saving habit:', error);
+                    showToast('Failed to save habit. Please try again.');
+                }
+            }
+        });
+
+        // Cancel Habit
+        document.getElementById('cancel-habit-btn').addEventListener('click', function() {
+            document.getElementById('add-habit-modal').classList.add('hidden');
+        });
+
+        // Add Reminder Button
+        document.getElementById('add-reminder-btn').addEventListener('click', function() {
+            document.getElementById('add-reminder-modal').classList.remove('hidden');
+        });
+
+        // Save Reminder - UPDATED FOR MONGODB
+        document.getElementById('save-reminder-btn').addEventListener('click', async function() {
+            const title = document.getElementById('reminder-title').value;
+            const description = document.getElementById('reminder-description').value;
+            const time = document.getElementById('reminder-time').value;
+            const repeat = document.getElementById('reminder-repeat').value;
+            
+            if (title && description && time) {
+                try {
+                    const reminderData = {
+                        title,
+                        description,
+                        time,
+                        repeat,
+                        active: true
+                    };
+                    
+                    const savedReminder = await wellnessApiService.createReminder(reminderData);
+                    
+                    // Add new reminder to state
+                    state.reminders.push({
+                        id: savedReminder._id,
+                        title: savedReminder.title,
+                        description: savedReminder.description,
+                        time: savedReminder.time,
+                        repeat: savedReminder.repeat,
+                        active: savedReminder.active
+                    });
+                    
+                    // Update UI
+                    renderReminders();
+                    document.getElementById('add-reminder-modal').classList.add('hidden');
+                    
+                    // Reset form
+                    document.getElementById('reminder-title').value = '';
+                    document.getElementById('reminder-description').value = '';
+                    document.getElementById('reminder-time').value = '';
+                    
+                    showToast('New reminder added successfully!');
+                    
+                } catch (error) {
+                    console.error('Error saving reminder:', error);
+                    showToast('Failed to save reminder. Please try again.');
+                }
+            }
+        });
+
+        // Cancel Reminder
+        document.getElementById('cancel-reminder-btn').addEventListener('click', function() {
+            document.getElementById('add-reminder-modal').classList.add('hidden');
+        });
+
+        // Toggle Reminder - UPDATED FOR MONGODB
+        document.addEventListener('click', async function(e) {
+            if (e.target.closest('.toggle-reminder')) {
+                const reminderId = e.target.closest('.toggle-reminder').dataset.id;
+                const reminder = state.reminders.find(r => r.id === reminderId);
+                
+                if (reminder) {
+                    try {
+                        const updatedReminder = await wellnessApiService.toggleReminder(reminderId);
+                        reminder.active = updatedReminder.active;
+                        renderReminders();
+                        showToast(`Reminder ${reminder.active ? 'enabled' : 'disabled'}`);
+                        
+                    } catch (error) {
+                        console.error('Error toggling reminder:', error);
+                        showToast('Failed to toggle reminder. Please try again.');
+                    }
+                }
+            }
+        });
+
+        // Toggle Habit Day - UPDATED FOR MONGODB
+        document.addEventListener('click', async function(e) {
+            if (e.target.classList.contains('habit-day')) {
+                const habitId = e.target.dataset.habit;
+                const dayIndex = parseInt(e.target.dataset.day);
+                const habit = state.habits.find(h => h.id === habitId);
+                
+                if (habit) {
+                    habit.weeklyProgress[dayIndex] = !habit.weeklyProgress[dayIndex];
+                    
+                    // Update streak
+                    const todayIndex = state.currentDate.getDay();
+                    if (dayIndex === todayIndex) {
+                        if (habit.weeklyProgress[dayIndex]) {
+                            habit.streak++;
+                        } else {
+                            habit.streak = Math.max(0, habit.streak - 1);
+                        }
+                    }
+                    
+                    try {
+                        // Update habit in MongoDB
+                        await wellnessApiService.updateHabit(habitId, {
+                            weeklyProgress: habit.weeklyProgress,
+                            streak: habit.streak
+                        });
+                        
+                        renderHabits();
+                        
+                    } catch (error) {
+                        console.error('Error updating habit:', error);
+                        showToast('Failed to update habit. Please try again.');
+                    }
+                }
+            }
+        });
+
+        // Chart Period Selectors
+        document.getElementById('activity-period').addEventListener('change', function() {
+            showToast(`Activity chart updated to show ${this.value}ly data`);
+        });
+
+        document.getElementById('sleep-period').addEventListener('change', function() {
+            showToast(`Sleep chart updated to show ${this.value}ly data`);
+        });
+    }
+
+    // Make functions available globally
+    window.handleChallengeAction = handleChallengeAction;
+    window.filterChallenges = filterChallenges;
+    window.showCreateModal = showCreateModal;
+    window.hideCreateModal = hideCreateModal;
+    window.showTeamModal = showTeamModal;
+    window.hideTeamModal = hideTeamModal;
+    window.toggleStartDate = toggleStartDate;
+    window.createNewChallenge = createNewChallenge;
+    window.joinTeamChallenge = joinTeamChallenge;
+</script>
+</body>
+</html>

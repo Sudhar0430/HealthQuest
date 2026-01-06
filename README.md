@@ -6,7 +6,6 @@ HealthQuest is a full-stack, web-based wellness platform designed to improve lon
 
 The system addresses the problem of declining user engagement in traditional fitness and wellness applications by combining personal habit tracking, team-based challenges, and community interaction within a single, scalable platform.
 
-This project was developed as part of the course UBCA301L – Full Stack Application Development.
 
 • Problem Statement
 
